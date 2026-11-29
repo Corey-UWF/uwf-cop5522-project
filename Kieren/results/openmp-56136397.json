@@ -1,0 +1,1405 @@
+{
+  "input": {
+    "N": 12000,
+    "F": 128,
+    "H": 64,
+    "nnz": 192000,
+    "seed": 5522,
+    "regular_degree": 16,
+    "irregular_zero_rows": 240,
+    "irregular_median_degree": 4.0,
+    "irregular_p90_degree": 20,
+    "irregular_p99_degree": 167,
+    "irregular_max_degree": 12000
+  },
+  "input_sha256": {
+    "regular-A.csr": "b96092238b91a7401516bf52fef3b5f71da3f3a82bd7116460eee8a52a6ae75a",
+    "X.dense": "b10619fb031d94287155e8fe695033de884d5bb489923d91b4075d14b08a733b",
+    "W.dense": "349e5bd00bb02994ac10c9ac7ee716fd2a55b50ba04aee08a97559ae970891a5",
+    "irregular-A.csr": "a7aca3b13517486caf4ce6310f82cbcc209cbbf7698a78303ca99997c9cb31e5"
+  },
+  "source_sha256": {
+    "v21": "d06dfafef6c9465cdfb86d0f75b7434b05614209c94ccdc6d67d27d79514769a",
+    "openmp_v21": "adb78557fb54b329378ac2b1076467481744d5d192284fd23bbd9a15e863c1d1"
+  },
+  "machine": {
+    "hostname": "exp-5-28",
+    "platform": "Linux-4.18.0-513.24.1.el8_9.x86_64-x86_64-with-centos-8.9-Green_Obsidian",
+    "compiler": "gcc (Spack GCC) 10.2.0",
+    "scheduler_job_id": "56136397",
+    "scheduler_node_list": "exp-5-28"
+  },
+  "protocol": {
+    "runs": 5,
+      "round": 3,
+    "warmups": 1,
+    "threads": [
+      1,
+      2,
+      4
+    ],
+    "schedules": [
+      "static",
+      "dynamic",
+      "guided"
+    ],
+    "blas_library": "/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib/libopenblas.so",
+    "openblas_threads": 1,
+    "timing": "dense serial BLAS plus OpenMP sparse rows; file I/O excluded",
+    "speedup_baseline": "one-thread median of each schedule"
+  },
+  "correctness": {
+    "regular_static_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_static_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_static_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_dynamic_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_dynamic_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_dynamic_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_guided_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_guided_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_guided_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_static_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_static_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_static_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_dynamic_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_dynamic_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_dynamic_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_guided_1": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_guided_2": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_guided_4": {
+      "elements": 768000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    }
+  },
+  "raw_runs": [
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.0116591,
+      "dense_seconds": 0.007004758057,
+      "sparse_seconds": 0.0046536521
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00978111,
+      "dense_seconds": 0.006639589965999999,
+      "sparse_seconds": 0.003141218018
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00902018,
+      "dense_seconds": 0.006353168945,
+      "sparse_seconds": 0.0026666820069999996
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.0109022,
+      "dense_seconds": 0.006271915039000001,
+      "sparse_seconds": 0.004629946899
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.009396690000000001,
+      "dense_seconds": 0.0062880358889999995,
+      "sparse_seconds": 0.003108426025
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00921925,
+      "dense_seconds": 0.006655187987999999,
+      "sparse_seconds": 0.002563668091
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.0108527,
+      "dense_seconds": 0.00633275,
+      "sparse_seconds": 0.004519739014
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00901859,
+      "dense_seconds": 0.006127713989,
+      "sparse_seconds": 0.002890665039
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00840191,
+      "dense_seconds": 0.006275322020999999,
+      "sparse_seconds": 0.002126363037
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00933384,
+      "dense_seconds": 0.006290500976999999,
+      "sparse_seconds": 0.003043123047
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00902248,
+      "dense_seconds": 0.006432598022,
+      "sparse_seconds": 0.002589486938
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.010884,
+      "dense_seconds": 0.006322721069,
+      "sparse_seconds": 0.004560916992
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.009481459999999999,
+      "dense_seconds": 0.006446725951999999,
+      "sparse_seconds": 0.003034395996
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008756120000000001,
+      "dense_seconds": 0.006170124023,
+      "sparse_seconds": 0.002585759033
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.0107291,
+      "dense_seconds": 0.006184541016,
+      "sparse_seconds": 0.004544255005
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00896985,
+      "dense_seconds": 0.006206362060999999,
+      "sparse_seconds": 0.0027630339359999995
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008508,
+      "dense_seconds": 0.006291361937999999,
+      "sparse_seconds": 0.002216392944
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.0111431,
+      "dense_seconds": 0.006637995971999999,
+      "sparse_seconds": 0.004504830933
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00858508,
+      "dense_seconds": 0.006161435913,
+      "sparse_seconds": 0.002423333008
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.010756,
+      "dense_seconds": 0.006185531982,
+      "sparse_seconds": 0.004570214965999999
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00929003,
+      "dense_seconds": 0.006280199950999999,
+      "sparse_seconds": 0.003009449097
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00847069,
+      "dense_seconds": 0.005927535034,
+      "sparse_seconds": 0.002542797974
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.0108132,
+      "dense_seconds": 0.006237970947,
+      "sparse_seconds": 0.004574962891
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00923924,
+      "dense_seconds": 0.006145387085,
+      "sparse_seconds": 0.003093536987
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.008482370000000001,
+      "dense_seconds": 0.006323973998999999,
+      "sparse_seconds": 0.0021581420899999997
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.010999799999999999,
+      "dense_seconds": 0.006461603027,
+      "sparse_seconds": 0.0045379029539999996
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00955562,
+      "dense_seconds": 0.006499265014999999,
+      "sparse_seconds": 0.003056067017
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.010618399999999998,
+      "dense_seconds": 0.006051348999,
+      "sparse_seconds": 0.004566627929999999
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00952898,
+      "dense_seconds": 0.0065665410159999995,
+      "sparse_seconds": 0.0029619199219999997
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00914352,
+      "dense_seconds": 0.006581129028,
+      "sparse_seconds": 0.0025620440669999996
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.0109955,
+      "dense_seconds": 0.006469016968,
+      "sparse_seconds": 0.004526060059
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00934381,
+      "dense_seconds": 0.006455221069,
+      "sparse_seconds": 0.002888370972
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00855529,
+      "dense_seconds": 0.006440734009,
+      "sparse_seconds": 0.0021138189699999995
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.0107286,
+      "dense_seconds": 0.006248320923,
+      "sparse_seconds": 0.00447991394
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00930102,
+      "dense_seconds": 0.006268359009,
+      "sparse_seconds": 0.003032331909
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00866451,
+      "dense_seconds": 0.0063098270259999995,
+      "sparse_seconds": 0.0023543740229999997
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00910065,
+      "dense_seconds": 0.006154454102,
+      "sparse_seconds": 0.0029458989259999995
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00885072,
+      "dense_seconds": 0.006315546997,
+      "sparse_seconds": 0.002534772949
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010661799999999999,
+      "dense_seconds": 0.006110350951999999,
+      "sparse_seconds": 0.004551158935999999
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00921088,
+      "dense_seconds": 0.006274851074,
+      "sparse_seconds": 0.0029355499269999997
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.0081517,
+      "dense_seconds": 0.005963684081999999,
+      "sparse_seconds": 0.002187687988
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010688999999999999,
+      "dense_seconds": 0.006106203003,
+      "sparse_seconds": 0.004582447020999999
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00922418,
+      "dense_seconds": 0.0060432041019999995,
+      "sparse_seconds": 0.0031806519779999996
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008482110000000001,
+      "dense_seconds": 0.0059878890379999996,
+      "sparse_seconds": 0.002493786011
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.011113099999999999,
+      "dense_seconds": 0.006528989989999999,
+      "sparse_seconds": 0.004583790039
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00931179,
+      "dense_seconds": 0.006788551025,
+      "sparse_seconds": 0.002522780029
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.011385799999999998,
+      "dense_seconds": 0.0068822869870000004,
+      "sparse_seconds": 0.004503218018
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.0090648,
+      "dense_seconds": 0.006277846069,
+      "sparse_seconds": 0.002786437988
+    },
+    {
+      "workload": "regular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00861767,
+      "dense_seconds": 0.006287724976,
+      "sparse_seconds": 0.002329615967
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.011292499999999999,
+      "dense_seconds": 0.006693791992,
+      "sparse_seconds": 0.004598357056
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.0091113,
+      "dense_seconds": 0.006092646972999999,
+      "sparse_seconds": 0.00301832605
+    },
+    {
+      "workload": "regular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00892139,
+      "dense_seconds": 0.006434962891,
+      "sparse_seconds": 0.002486041016
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010826299999999999,
+      "dense_seconds": 0.006198678101,
+      "sparse_seconds": 0.004627302002
+    },
+    {
+      "workload": "regular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.0091533,
+      "dense_seconds": 0.0061075150149999995,
+      "sparse_seconds": 0.003045376953
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.0110605,
+      "dense_seconds": 0.00676417395,
+      "sparse_seconds": 0.004295956909
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00915073,
+      "dense_seconds": 0.006393093993999999,
+      "sparse_seconds": 0.002757364014
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00839509,
+      "dense_seconds": 0.0061548449710000005,
+      "sparse_seconds": 0.002239705933
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.010593700000000001,
+      "dense_seconds": 0.006301682007,
+      "sparse_seconds": 0.004291718993999999
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.009236030000000001,
+      "dense_seconds": 0.006352526977999999,
+      "sparse_seconds": 0.002883169922
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00888397,
+      "dense_seconds": 0.006592932007,
+      "sparse_seconds": 0.002290641968
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.010649899999999999,
+      "dense_seconds": 0.006365592040999999,
+      "sparse_seconds": 0.0042838339839999994
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.00983658,
+      "dense_seconds": 0.006846278930999999,
+      "sparse_seconds": 0.002989881958
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.008433290000000001,
+      "dense_seconds": 0.006191703979,
+      "sparse_seconds": 0.002241008911
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00969785,
+      "dense_seconds": 0.006895092041,
+      "sparse_seconds": 0.002802338013
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008964139999999999,
+      "dense_seconds": 0.006608820923,
+      "sparse_seconds": 0.002354934082
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.0109435,
+      "dense_seconds": 0.006540762085,
+      "sparse_seconds": 0.004402547974
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00946485,
+      "dense_seconds": 0.00662643396,
+      "sparse_seconds": 0.00283807605
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00916685,
+      "dense_seconds": 0.006682679931999999,
+      "sparse_seconds": 0.002483837891
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.011382,
+      "dense_seconds": 0.0069730989989999995,
+      "sparse_seconds": 0.004408678955
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.00901861,
+      "dense_seconds": 0.006216050049,
+      "sparse_seconds": 0.002802118042
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008779639999999998,
+      "dense_seconds": 0.006635551024999999,
+      "sparse_seconds": 0.002143655029
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.01057,
+      "dense_seconds": 0.006269060059,
+      "sparse_seconds": 0.004300405029
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.008358329999999999,
+      "dense_seconds": 0.006018166016,
+      "sparse_seconds": 0.002339735107
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.0108992,
+      "dense_seconds": 0.00647310498,
+      "sparse_seconds": 0.004425771972999999
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00939252,
+      "dense_seconds": 0.00652304895,
+      "sparse_seconds": 0.002868633057
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00869727,
+      "dense_seconds": 0.006428601074,
+      "sparse_seconds": 0.002268240967
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.0107313,
+      "dense_seconds": 0.006471602050999999,
+      "sparse_seconds": 0.004259376953
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00935955,
+      "dense_seconds": 0.00661085498,
+      "sparse_seconds": 0.002748366943
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00849668,
+      "dense_seconds": 0.006388544922,
+      "sparse_seconds": 0.0021076770019999996
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.010614799999999999,
+      "dense_seconds": 0.006395658935999999,
+      "sparse_seconds": 0.004218820923
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.00918375,
+      "dense_seconds": 0.0064847679439999995,
+      "sparse_seconds": 0.0026985820309999996
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.0106557,
+      "dense_seconds": 0.006288466064,
+      "sparse_seconds": 0.004366910034000001
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.009421379999999998,
+      "dense_seconds": 0.006434752075,
+      "sparse_seconds": 0.002986015015
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.00883556,
+      "dense_seconds": 0.0065775419920000005,
+      "sparse_seconds": 0.002257819946
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.0108738,
+      "dense_seconds": 0.006467284058,
+      "sparse_seconds": 0.004406324951
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.009443469999999999,
+      "dense_seconds": 0.006183509033,
+      "sparse_seconds": 0.0032597609859999995
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.008675379999999998,
+      "dense_seconds": 0.0066033299559999994,
+      "sparse_seconds": 0.002071828979
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.0104555,
+      "dense_seconds": 0.006198817993,
+      "sparse_seconds": 0.004256231934
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.009493159999999999,
+      "dense_seconds": 0.0067605969240000004,
+      "sparse_seconds": 0.002732276001
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.008885909999999999,
+      "dense_seconds": 0.006455963012999999,
+      "sparse_seconds": 0.002429484985
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00924623,
+      "dense_seconds": 0.00637019104,
+      "sparse_seconds": 0.002875526001
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00884212,
+      "dense_seconds": 0.006548307007,
+      "sparse_seconds": 0.0022936188959999998
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.0107003,
+      "dense_seconds": 0.006354541992,
+      "sparse_seconds": 0.004345350098
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.009415399999999999,
+      "dense_seconds": 0.006632014038,
+      "sparse_seconds": 0.00278320105
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008257239999999999,
+      "dense_seconds": 0.00619955896,
+      "sparse_seconds": 0.00205721106
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010544799999999998,
+      "dense_seconds": 0.006288427002,
+      "sparse_seconds": 0.004256192017
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.00905632,
+      "dense_seconds": 0.006383494995,
+      "sparse_seconds": 0.002672412964
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008771639999999999,
+      "dense_seconds": 0.006554276978,
+      "sparse_seconds": 0.002217032959
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010822499999999999,
+      "dense_seconds": 0.006469107056,
+      "sparse_seconds": 0.004353123901
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00884483,
+      "dense_seconds": 0.006345484009,
+      "sparse_seconds": 0.002498916016
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010532099999999999,
+      "dense_seconds": 0.006264802002,
+      "sparse_seconds": 0.004266972046
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00904347,
+      "dense_seconds": 0.006408113036999999,
+      "sparse_seconds": 0.0026351519779999996
+    },
+    {
+      "workload": "irregular",
+      "schedule": "guided",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008329360000000001,
+      "dense_seconds": 0.006050236937999999,
+      "sparse_seconds": 0.002278809937
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010966499999999999,
+      "dense_seconds": 0.006629640991,
+      "sparse_seconds": 0.004336312988
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.00904632,
+      "dense_seconds": 0.006320917969,
+      "sparse_seconds": 0.0027251820069999996
+    },
+    {
+      "workload": "irregular",
+      "schedule": "static",
+      "threads": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008812309999999999,
+      "dense_seconds": 0.006518130005,
+      "sparse_seconds": 0.002293868042
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010519299999999999,
+      "dense_seconds": 0.006279880004999999,
+      "sparse_seconds": 0.004238698975
+    },
+    {
+      "workload": "irregular",
+      "schedule": "dynamic",
+      "threads": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008741520000000001,
+      "dense_seconds": 0.005867611938,
+      "sparse_seconds": 0.002873463013
+    }
+  ],
+  "summary": {
+    "regular": {
+      "static": {
+        "1": {
+          "median_seconds": 0.010999799999999999,
+          "median_dense_seconds": 0.006461603027,
+          "median_sparse_seconds": 0.0045379029539999996,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00930102,
+          "median_dense_seconds": 0.006268359009,
+          "median_sparse_seconds": 0.003043123047,
+          "speedup_vs_one_thread_same_schedule": 1.1826444841533508,
+          "parallel_efficiency": 0.5913222420766754
+        },
+        "4": {
+          "median_seconds": 0.00866451,
+          "median_dense_seconds": 0.0063098270259999995,
+          "median_sparse_seconds": 0.002486041016,
+          "speedup_vs_one_thread_same_schedule": 1.2695236083748531,
+          "parallel_efficiency": 0.3173809020937133
+        }
+      },
+      "dynamic": {
+        "1": {
+          "median_seconds": 0.010826299999999999,
+          "median_dense_seconds": 0.006198678101,
+          "median_sparse_seconds": 0.004570214965999999,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00929003,
+          "median_dense_seconds": 0.006280199950999999,
+          "median_sparse_seconds": 0.003009449097,
+          "speedup_vs_one_thread_same_schedule": 1.1653676037644658,
+          "parallel_efficiency": 0.5826838018822329
+        },
+        "4": {
+          "median_seconds": 0.00885072,
+          "median_dense_seconds": 0.006315546997,
+          "median_sparse_seconds": 0.002542797974,
+          "speedup_vs_one_thread_same_schedule": 1.2232112189742754,
+          "parallel_efficiency": 0.30580280474356886
+        }
+      },
+      "guided": {
+        "1": {
+          "median_seconds": 0.0108132,
+          "median_dense_seconds": 0.006237970947,
+          "median_sparse_seconds": 0.004544255005,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00921088,
+          "median_dense_seconds": 0.006274851074,
+          "median_sparse_seconds": 0.002888370972,
+          "speedup_vs_one_thread_same_schedule": 1.1739594913841023,
+          "parallel_efficiency": 0.5869797456920511
+        },
+        "4": {
+          "median_seconds": 0.008508,
+          "median_dense_seconds": 0.006291361937999999,
+          "median_sparse_seconds": 0.002187687988,
+          "speedup_vs_one_thread_same_schedule": 1.2709449929478138,
+          "parallel_efficiency": 0.31773624823695346
+        }
+      }
+    },
+    "irregular": {
+      "static": {
+        "1": {
+          "median_seconds": 0.01057,
+          "median_dense_seconds": 0.006288427002,
+          "median_sparse_seconds": 0.004256231934,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00918375,
+          "median_dense_seconds": 0.0064847679439999995,
+          "median_sparse_seconds": 0.0027251820069999996,
+          "speedup_vs_one_thread_same_schedule": 1.1509459643391862,
+          "parallel_efficiency": 0.5754729821695931
+        },
+        "4": {
+          "median_seconds": 0.008812309999999999,
+          "median_dense_seconds": 0.006518130005,
+          "median_sparse_seconds": 0.002339735107,
+          "speedup_vs_one_thread_same_schedule": 1.1994584847786791,
+          "parallel_efficiency": 0.2998646211946698
+        }
+      },
+      "dynamic": {
+        "1": {
+          "median_seconds": 0.010822499999999999,
+          "median_dense_seconds": 0.006469107056,
+          "median_sparse_seconds": 0.004366910034000001,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00939252,
+          "median_dense_seconds": 0.006434752075,
+          "median_sparse_seconds": 0.002873463013,
+          "speedup_vs_one_thread_same_schedule": 1.1522466814017962,
+          "parallel_efficiency": 0.5761233407008981
+        },
+        "4": {
+          "median_seconds": 0.00884212,
+          "median_dense_seconds": 0.006548307007,
+          "median_sparse_seconds": 0.0022936188959999998,
+          "speedup_vs_one_thread_same_schedule": 1.223971174333757,
+          "parallel_efficiency": 0.3059927935834392
+        }
+      },
+      "guided": {
+        "1": {
+          "median_seconds": 0.0107313,
+          "median_dense_seconds": 0.006467284058,
+          "median_sparse_seconds": 0.004345350098,
+          "speedup_vs_one_thread_same_schedule": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        "2": {
+          "median_seconds": 0.00935955,
+          "median_dense_seconds": 0.006408113036999999,
+          "median_sparse_seconds": 0.00278320105,
+          "speedup_vs_one_thread_same_schedule": 1.146561533407055,
+          "parallel_efficiency": 0.5732807667035275
+        },
+        "4": {
+          "median_seconds": 0.00849668,
+          "median_dense_seconds": 0.006388544922,
+          "median_sparse_seconds": 0.0021076770019999996,
+          "speedup_vs_one_thread_same_schedule": 1.2629991949796862,
+          "parallel_efficiency": 0.31574979874492154
+        }
+      }
+    }
+  }
+}
