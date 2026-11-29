@@ -117,7 +117,7 @@ def read_dense(path):
     with path.open() as handle:
         shape = tuple(map(int, handle.readline().split()))
         data = [float(value) for line in handle for value in line.split()]
-    if len(data) != math.prod(shape):
+    if len(data) != shape[0] * shape[1]:
         raise ValueError(f"Wrong output length in {path}")
     return shape, data
 
@@ -136,7 +136,9 @@ def compare(reference, candidate, atol=1e-4, rtol=1e-4):
 
 
 def run(command, **kwargs):
-    process = subprocess.run(command, text=True, capture_output=True, **kwargs)
+    process = subprocess.run(command, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, universal_newlines=True,
+                             **kwargs)
     if process.returncode:
         raise RuntimeError(f"Command failed ({process.returncode}): {command}\n"
                            f"stdout: {process.stdout}\nstderr: {process.stderr}")
