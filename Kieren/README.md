@@ -4,7 +4,8 @@
 
 ## Benchmark Methodology
 
-The matched sequential and OpenMP experiment used a regular CSR matrix and a synthetically skewed CSR matrix. Each had $N=12{,}000$, $\operatorname{nnz}(A)=192{,}000$, $X$ of size $12{,}000\times128$, and $W$ of size $128\times64$. Regular rows had 16 nonzeros each. The skewed input had 240 empty rows, median row degree 4, and a maximum row degree of 12,000. Both inputs used the same dense matrices and deterministic seed 5522. The skewed input probes row imbalance; it is synthetic rather than a sampled real-world power-law graph.
+
+The matched sequential and OpenMP experiment used a regular CSR matrix and a synthetically skewed CSR matrix. Regular rows had 16 nonzeros each. The skewed input had 240 empty rows, median row degree 4, and a maximum row degree of 12,000. Both inputs used the same dense matrices and deterministic seed 5522. The skewed input probes row imbalance; it is synthetic rather than a sampled real-world power-law graph.
 
 The Expanse shared-partition job used one task and four allocated CPU cores, GCC 10.2.0, OpenBLAS 0.3.18 restricted to one thread, and the same `-O3` optimization level for sequential v21 and OpenMP. OpenMP threads were bound to cores. Static, dynamic, and guided scheduling were each measured with 1, 2, and 4 OpenMP threads. Every configuration had one warm-up and five measured runs; reported times are medians. All 18 OpenMP correctness configurations passed comparison against sequential v21 using `abs(actual - reference) <= 1e-4 + 1e-4*abs(reference)`.
 
