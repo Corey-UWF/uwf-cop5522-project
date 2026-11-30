@@ -1,4 +1,24 @@
-# Kieren's MPI correctness and scaling experiment
+# MPI results and Kieren's pending independent experiment
+
+## Completed team measurements
+
+The MPI findings currently reported in [Kieren's main README](README.md)
+come from Zack's Expanse runs, not from Kieren's batch scripts. Zack tested
+equal-row and nonzero-balanced partitioning and multiple nodes on different,
+larger inputs than Kieren's OpenMP experiment. In the strongly clustered
+40,000-row case at 16 ranks on two nodes, nonzero balancing reduced median
+rank-local computation from about 10.54 ms to 6.11 ms, while median MPI elapsed
+time changed from 81.02 ms to 77.99 ms. CSR distribution took about 46–47 ms.
+See [Zack's recorded measurements](https://github.com/Corey-UWF/uwf-cop5522-project/blob/zack/mpi-parallelization/Zack/expanse-benchmarks/mpi-multinode-2nodes-56009407.csv).
+These figures cannot be combined with the 12,000-row OpenMP timings into a
+direct cross-implementation speedup calculation.
+
+## Kieren's independent test plan (not yet run on Expanse)
+
+The scripts below and `benchmark_mpi.py` are prepared for an additional
+correctness and scaling experiment. No `Kieren/results/mpi-*.json` Expanse
+result has been committed as of November 30, 2026. The following methodology
+describes what those jobs *will* measure, not findings already obtained.
 
 This experiment tests the team's existing `Zack/mpi_baseline.c` on matched
 regular and skewed CSR inputs. It uses `Roly/src/project1_fileio_portable_v15.c`
@@ -38,12 +58,13 @@ python3 Kieren/benchmark_mpi.py --out /tmp/axw-mpi-check --ranks 1 2 4
 
 ## Expanse runs
 
-Clone or stage this branch on Expanse, then from the repository root use your
-course allocation name in place of `YOUR_ACCOUNT`:
+Stage the required `Kieren/benchmark_mpi.py`, `Zack/mpi_baseline.c`, and
+`Roly/src/project1_fileio_portable_v15.c` files under the same root on Expanse.
+From that root, submit with the course allocation (currently `fsu125`):
 
 ```sh
-sbatch --account=YOUR_ACCOUNT Kieren/expanse-mpi-one-node.sbatch
-sbatch --account=YOUR_ACCOUNT Kieren/expanse-mpi-two-node.sbatch
+sbatch Kieren/expanse-mpi-one-node.sbatch
+sbatch Kieren/expanse-mpi-two-node.sbatch
 ```
 
 The first job uses the shared partition and a 4,000-row input for correctness
@@ -60,7 +81,13 @@ per-job scratch directory reported by the script. Check `correctness` for zero
 failures before reporting any timing. If MPI speedup is poor, inspect input
 size, per-rank nonzero counts and communication timing before claiming a
 specific cause; the baseline currently does not report a phase breakdown.
+The scripts use Expanse's MVAPICH2 module and request Slurm's `pmi2` plugin
+for each MPI run. The one-node job uses 1, 2, and 4 ranks; only the eight-rank
+run of the two-node job necessarily spans both nodes. These are separate
+input sizes and allocations, so form speedup curves within each job only.
 
-The benchmark does not provide the planned nonzero-balanced MPI variant or
-OpenMP results. Those require working implementations before their comparisons
-can be measured.
+This independent script tests only the equal-row MPI baseline; Zack's separate
+results provide the nonzero-balanced comparison. The completed OpenMP
+measurements are in [OPENMP-BENCHMARK.md](OPENMP-BENCHMARK.md). Do not describe
+the independent MPI experiment as completed until both jobs have finished,
+their output has passed correctness checks, and the JSON results are saved.
