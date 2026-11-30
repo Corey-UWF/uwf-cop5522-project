@@ -155,6 +155,8 @@ def main():
     parser.add_argument("--ranks", type=int, nargs="+", default=[1, 2, 4])
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--launcher", choices=("mpirun", "srun"), default="mpirun")
+    parser.add_argument("--srun-mpi", default=None,
+                        help="Slurm MPI plugin, e.g. pmi2 for MVAPICH2 on Expanse")
     parser.add_argument("--generate-only", action="store_true",
                         help="generate and verify inputs without compiling MPI")
     args = parser.parse_args()
@@ -192,7 +194,8 @@ def main():
             for count in ranks:
                 target = output / f"output-{workload}-{count}.dense"
                 prefix = (["mpirun", "-np", str(count)] if args.launcher == "mpirun"
-                          else ["srun", "-n", str(count)])
+                          else ["srun"] + (["--mpi=" + args.srun_mpi] if args.srun_mpi
+                                           else []) + ["-n", str(count)])
                 stdout = run([*prefix, str(binary_mpi), *map(str, files),
                               str(target)], env=environment)
                 match = re.search(r"MPI elapsed time = ([\d.eE+-]+) seconds", stdout)
@@ -228,7 +231,8 @@ def main():
                           "scheduler_job_id": os.environ.get("SLURM_JOB_ID"),
                           "scheduler_node_list": os.environ.get("SLURM_JOB_NODELIST")},
               "protocol": {"runs": args.runs, "warmups": 1,
-                           "launcher": args.launcher, "ranks": args.ranks,
+                           "launcher": args.launcher, "srun_mpi": args.srun_mpi,
+                           "ranks": args.ranks,
                            "timer": "maximum rank elapsed; distribution, computation and gather; file I/O excluded",
                            "speedup_baseline": "one-rank MPI median"},
               "correctness": correctness, "raw_runs": raw, "summary": summary}
