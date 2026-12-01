@@ -7,7 +7,6 @@
 #SBATCH --time=00:20:00
 #SBATCH --output=Kieren/mpi-one-node-%j.out
 #SBATCH --account=fsu125
-
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 module purge
@@ -17,7 +16,7 @@ module load openmpi/4.1.1
 module load slurm/expanse/23.02.7
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
-RUN_DIR="/scratch/$USER/axw-mpi-one-node-$SLURM_JOB_ID"
+RUN_DIR="$SLURM_SUBMIT_DIR/Kieren/tmp/axw-mpi-one-node-$SLURM_JOB_ID"
 mkdir -p "$RUN_DIR" Kieren/results
 module list
 hostname
