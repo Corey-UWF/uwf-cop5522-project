@@ -29,7 +29,6 @@
     "mpi_compiler": "gcc (Spack GCC) 10.2.0",
     "scheduler_job_id": "56167652",
     "scheduler_node_list": "exp-7-22"
-      "ranks": 2,
   },
   "protocol": {
     "runs": 5,
