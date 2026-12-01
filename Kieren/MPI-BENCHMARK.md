@@ -1,93 +1,197 @@
-# MPI results and Kieren's pending independent experiment
+# MPI Performance Benchmark
 
-## Completed team measurements
+## Purpose
 
-The MPI findings currently reported in [Kieren's main README](README.md)
-come from Zack's Expanse runs, not from Kieren's batch scripts. Zack tested
-equal-row and nonzero-balanced partitioning and multiple nodes on different,
-larger inputs than Kieren's OpenMP experiment. In the strongly clustered
-40,000-row case at 16 ranks on two nodes, nonzero balancing reduced median
-rank-local computation from about 10.54 ms to 6.11 ms, while median MPI elapsed
-time changed from 81.02 ms to 77.99 ms. CSR distribution took about 46–47 ms.
-See [Zack's recorded measurements](https://github.com/Corey-UWF/uwf-cop5522-project/blob/zack/mpi-parallelization/Zack/expanse-benchmarks/mpi-multinode-2nodes-56009407.csv).
-These figures cannot be combined with the 12,000-row OpenMP timings into a
-direct cross-implementation speedup calculation.
+This benchmark evaluates the correctness and scalability of the MPI implementation of the sparse-dense matrix computation:
 
-## Kieren's independent test plan (not yet run on Expanse)
-
-The scripts below and `benchmark_mpi.py` are prepared for an additional
-correctness and scaling experiment. No `Kieren/results/mpi-*.json` Expanse
-result has been committed as of November 30, 2026. The following methodology
-describes what those jobs *will* measure, not findings already obtained.
-
-This experiment tests the team's existing `Zack/mpi_baseline.c` on matched
-regular and skewed CSR inputs. It uses `Roly/src/project1_fileio_portable_v15.c`
-as a numerical reference. All sources are from the same repository checkout.
-The MPI code computes `(AX)W` with contiguous equal-row partitions. Rolando's
-adaptive v21 can use a different operation order, so MPI speedup is calculated
-against the one-rank MPI median, not against v21.
-
-The generator uses `N=4000`, `F=128`, `H=64`, 16 nonzeros per row for the
-regular case, and a fixed-seed skewed row distribution with exactly the same
-total nonzeros for the irregular case. These are **new synthetic inputs**, not
-Rolando's frozen A060 and A075 matrices. The script records dimensions, row
-statistics, input checksums, raw runs, compiler, host and scheduler metadata.
-It compares each MPI output against v15 using
-`abs(mpi-reference) <= 1e-4 + 1e-4*abs(reference)` and stops on any failure.
-
-The timed MPI interval includes distribution, computation and gathering. It
-excludes input parsing and output writing. Run one warm-up and five measured
-runs per rank count; compare medians. The one-rank MPI median defines speedup
-and efficiency for a given workload. Do not directly combine the one-node
-`N=4000` table with the two-node `N=20000` table into one speedup curve.
-
-## Local preparation
-
-From the repository root, this generates and fingerprints the inputs without
-needing an MPI development installation:
-
-```sh
-python3 Kieren/benchmark_mpi.py --out /tmp/axw-input-check --generate-only
+```math
+Y = AXW
 ```
 
-Where MPI headers and libraries are installed, a small smoke test is:
+The experiments measure execution time, speedup, parallel efficiency, correctness, and the effect of increasing the number of MPI ranks.
 
-```sh
-python3 Kieren/benchmark_mpi.py --out /tmp/axw-mpi-check --ranks 1 2 4
+Speedup is calculated as:
+
+```math
+S_p = \frac{T_1}{T_p}
 ```
 
-## Expanse runs
+Parallel efficiency is calculated as:
 
-Stage the required `Kieren/benchmark_mpi.py`, `Zack/mpi_baseline.c`, and
-`Roly/src/project1_fileio_portable_v15.c` files under the same root on Expanse.
-From that root, submit with the course allocation (currently `fsu125`):
+```math
+E_p = \frac{S_p}{p}
+```
 
-```sh
+where `T1` is the one-rank execution time and `Tp` is the execution time using `p` MPI ranks.
+
+## Experimental Environment
+
+The experiments ran on the SDSC Expanse system through SLURM compute-node allocations.
+
+Software configuration:
+
+- GCC 10.2.0
+- Open MPI 4.1.1
+- UCX 1.10.1
+- SLURM 23.02.7
+- Compiler optimization: `-O3`
+- Random seed: 5522
+- One warm-up execution
+- Five measured executions per configuration
+- Median time reported
+
+The benchmark compared each MPI result with the sequential reference using:
+
+- Absolute tolerance: `0.0001`
+- Relative tolerance: `0.0001`
+
+## One-Node Experiment
+
+Expanse job `56167652` tested 1, 2, and 4 MPI ranks on one compute node.
+
+Input configuration:
+
+| Parameter | Value |
+|---|---:|
+| N | 4,000 |
+| F | 128 |
+| H | 64 |
+| Nonzeros | 64,000 |
+| Regular degree | 16 |
+| Irregular median degree | 5 |
+| Irregular maximum degree | 4,000 |
+| Irregular empty rows | 80 |
+
+### One-Node Results
+
+| Workload | Ranks | Median time | Speedup | Efficiency |
+|---|---:|---:|---:|---:|
+| Regular | 1 | 10.624 ms | 1.000x | 100.0% |
+| Regular | 2 | 8.246 ms | 1.288x | 64.4% |
+| Regular | 4 | 8.936 ms | 1.189x | 29.7% |
+| Irregular | 1 | 10.033 ms | 1.000x | 100.0% |
+| Irregular | 2 | 8.408 ms | 1.193x | 59.7% |
+| Irregular | 4 | 8.573 ms | 1.170x | 29.3% |
+
+Two ranks produced the lowest median time for both workloads. Four ranks were slightly slower than two ranks, indicating that MPI communication, synchronization, and process-management overhead had become larger than the benefit of dividing this relatively small input among more ranks.
+
+All six configurations passed correctness checking with zero failures and zero maximum absolute error.
+
+## Two-Node Experiment
+
+Expanse job `56168145` tested 1, 2, 4, and 8 MPI ranks using a two-node allocation.
+
+SLURM assigned ranks as follows:
+
+```text
+4 ranks on exp-3-37
+4 ranks on exp-3-38
+```
+
+The eight-rank configuration therefore crossed the network between two compute nodes.
+
+Input configuration:
+
+| Parameter | Value |
+|---|---:|
+| N | 20,000 |
+| F | 128 |
+| H | 64 |
+| Nonzeros | 320,000 |
+| Regular degree | 16 |
+| Irregular median degree | 4 |
+| Irregular 90th-percentile degree | 19 |
+| Irregular 99th-percentile degree | 162 |
+| Irregular maximum degree | 19,613 |
+| Irregular empty rows | 400 |
+
+### Two-Node Results
+
+| Workload | Ranks | Median time | Speedup | Efficiency |
+|---|---:|---:|---:|---:|
+| Regular | 1 | 38.729 ms | 1.000x | 100.0% |
+| Regular | 2 | 30.189 ms | 1.283x | 64.1% |
+| Regular | 4 | 25.239 ms | 1.534x | 38.4% |
+| Regular | 8 | 30.166 ms | 1.284x | 16.0% |
+| Irregular | 1 | 38.805 ms | 1.000x | 100.0% |
+| Irregular | 2 | 31.123 ms | 1.247x | 62.3% |
+| Irregular | 4 | 25.220 ms | 1.539x | 38.5% |
+| Irregular | 8 | 30.484 ms | 1.273x | 15.9% |
+
+Four ranks produced the best performance:
+
+- Regular speedup: `1.534x`
+- Irregular speedup: `1.539x`
+- Regular median time: `25.239 ms`
+- Irregular median time: `25.220 ms`
+
+Increasing from four to eight ranks increased runtime by approximately 20%. Parallel efficiency also decreased from approximately 38% at four ranks to 16% at eight ranks.
+
+Because the eight-rank configuration crossed two nodes, these results show that inter-node communication and synchronization costs outweighed the benefit of using additional ranks for this workload.
+
+All eight configurations passed correctness checking with zero failures and zero maximum absolute error.
+
+## Partitioning Analysis
+
+The new Expanse experiments measure MPI rank scaling. They do not independently compare equal-row and nonzero-balanced partitioning.
+
+Zack's committed MPI measurements provide the partitioning comparison:
+
+| Partitioning method | Local computation | Total elapsed time |
+|---|---:|---:|
+| Equal rows | 10.54 ms | 81.02 ms |
+| Balanced nonzeros | 6.11 ms | 77.99 ms |
+
+Balancing partitions by nonzeros reduced local sparse computation by approximately 42%. Total elapsed time improved by only approximately 3.7% because CSR distribution required approximately 46–47 ms.
+
+The partitioning result demonstrates that balancing sparse work can reduce local computation, but communication and data-distribution costs may still dominate overall MPI performance.
+
+## Correctness
+
+Every measured configuration passed comparison with the sequential reference:
+
+- One-node configurations: 6 of 6 passed
+- Two-node configurations: 8 of 8 passed
+- Maximum absolute error: `0.0`
+- Total correctness failures: `0`
+
+## Limitations
+
+The one-node and two-node experiments used different input sizes. Their absolute execution times should not be compared directly. Scaling should be evaluated within each experiment.
+
+The irregular input is a deterministic synthetic distribution designed to create uneven sparse-row work. It is not a sampled real-world power-law graph.
+
+The MPI and OpenMP experiments also used different execution methods and timing configurations. Their absolute runtimes should not be treated as a direct implementation comparison.
+
+Hardware counters were not collected, so memory bandwidth, cache behavior, and network traffic were not measured directly.
+
+## Conclusions
+
+The MPI implementation produced correct results at every tested rank count.
+
+For the smaller one-node workload, two ranks produced the best performance. For the larger experiment, four ranks produced approximately `1.54x` speedup.
+
+Eight ranks crossed two nodes but performed worse than four ranks. The additional communication and synchronization overhead limited multi-node scalability and reduced parallel efficiency to approximately 16%.
+
+The experiments show that additional MPI ranks do not guarantee better performance. Useful scaling depends on having enough computation per rank to offset communication, synchronization, distribution, and process-management costs.
+
+## Reproduction
+
+One-node experiment:
+
+```bash
 sbatch Kieren/expanse-mpi-one-node.sbatch
+```
+
+Two-node experiment:
+
+```bash
 sbatch Kieren/expanse-mpi-two-node.sbatch
 ```
 
-The first job uses the shared partition and a 4,000-row input for correctness
-and one-node scaling. The second requests two compute nodes and a larger
-20,000-row input for the course's multi-node requirement. It runs 1, 2, 4 and
-8 ranks inside the *same two-node allocation*, so those numbers form a
-consistent scaling curve. The compute partition allocates whole nodes even
-though this experiment uses only four tasks per node; record this resource
-cost and the actual rank placement in the final analysis.
+Raw results:
 
-Both jobs save compact `Kieren/results/mpi-*.json` files and write Slurm logs
-to `Kieren/mpi-*.out`. Generated input and output matrices remain in the
-per-job scratch directory reported by the script. Check `correctness` for zero
-failures before reporting any timing. If MPI speedup is poor, inspect input
-size, per-rank nonzero counts and communication timing before claiming a
-specific cause; the baseline currently does not report a phase breakdown.
-The scripts use Expanse's MVAPICH2 module and request Slurm's `pmi2` plugin
-for each MPI run. The one-node job uses 1, 2, and 4 ranks; only the eight-rank
-run of the two-node job necessarily spans both nodes. These are separate
-input sizes and allocations, so form speedup curves within each job only.
-
-This independent script tests only the equal-row MPI baseline; Zack's separate
-results provide the nonzero-balanced comparison. The completed OpenMP
-measurements are in [OPENMP-BENCHMARK.md](OPENMP-BENCHMARK.md). Do not describe
-the independent MPI experiment as completed until both jobs have finished,
-their output has passed correctness checks, and the JSON results are saved.
+```text
+Kieren/results/mpi-one-node-56167652.json
+Kieren/results/mpi-two-node-56168145.json
+```
