@@ -86,7 +86,6 @@ locate the OpenBLAS module library, configure the Slurm script, and diagnose
 an initial submission error caused by the missing allocation account.
 The benchmark results will be checked before drawing performance conclusions.
 
-
 November 29, 2026 - Matched sequential and OpenMP comparison
 
 Job 56136397 completed successfully on an Expanse compute node in 69 seconds.
@@ -132,7 +131,6 @@ the stronger unsupported claim that OpenMP itself scaled poorly. The evidence
 instead showed that the parallel sparse stage improved while the serial dense
 stage limited end-to-end scaling.
 
-
 November 30, 2026 - Benchmark documentation and analysis update
 
 Updated Kieren/README.md and Kieren/OPENMP-BENCHMARK.md with the completed
@@ -156,7 +154,6 @@ results. This review helped preserve the distinction between measured findings
 and possible explanations. Cache misses, NUMA effects, and memory bandwidth
 were not identified as confirmed causes because no hardware-counter evidence
 was collected.
-
 
 November 30, 2026 - MPI benchmark source verification
 
@@ -203,23 +200,6 @@ experiments used OpenMPI 4.1.1 and mpirun. I changed the scripts to reproduce
 the established team environment. This was an AI recommendation that required
 human review and correction using repository evidence.
 
-
-November 30, 2026 - One-node MPI job submitted
-
-Submitted Expanse job 56166927 on the shared partition.
-
-The job requests one node and four MPI tasks. It will test the regular and
-synthetically irregular inputs with 1, 2, and 4 MPI ranks. Each configuration
-uses one warm-up and five measured runs.
-
-The generated workload uses N=4,000, F=128, H=64, and nnz(A)=64,000. Both
-inputs have the same dimensions and number of nonzeros. The one-rank MPI median
-will define the speedup baseline for each workload.
-
-The MPI timer reports the maximum elapsed rank time and includes matrix
-distribution, computation, and output gathering. File parsing and output-file
-writing are excluded from the timed interval.
-
 November 30, 2026 — Expanse MPI benchmarks
 
 The first one-node submission (job 56166927) failed because the job could not
@@ -238,7 +218,6 @@ one-rank MPI run, these are 1.534× and 1.539× speedup. At eight ranks, median
 times increased to 30.166 ms and 30.484 ms. The smaller N=4,000 one-node
 experiment was fastest at two ranks. These jobs use different input sizes, so
 their absolute runtimes are not a direct scaling comparison.
-
 
 November 30, 2026 — Successful Expanse MPI scaling experiments
 
@@ -314,7 +293,8 @@ to 25.220 ms, for 1.539x speedup and 38.5% efficiency. At eight ranks,
 runtime increased to 30.166 ms regular and 30.484 ms irregular, while
 efficiency fell to about 16%. Communication and synchronization across
 nodes may have contributed to the slowdown, but this benchmark did not
-measure those costs separately.
+measure those costs separately. The MPI timing interval includes matrix distribution, computation, and output gathering 
+and it excludes input parsing and writing the output file.
 
 Both jobs saved raw per-run timings, medians, input and source hashes, rank
 counts, speedups, efficiency, and correctness results in:
@@ -324,7 +304,7 @@ Kieren/results/mpi-two-node-56168145.json
 The one-node and two-node experiments used different matrix sizes, so I
 compare rank scaling within each job rather than their absolute runtimes.
 The irregular matrices are deterministic synthetic workloads, not sampled
-real-world power-law graphs.
+real-world power-law graphs. 
 
 AI interaction: ChatGPT helped identify the directory-permission failure,
 review the benchmark calculations, and edit the written analysis. I checked
