@@ -223,11 +223,25 @@ The MPI timer reports the maximum elapsed rank time and includes matrix
 distribution, computation, and output gathering. File parsing and output-file
 writing are excluded from the timed interval.
 
-Status at the time of this entry: job submitted; results pending.
+November 30, 2026 — Expanse MPI benchmarks
 
-The two-node MPI job will be submitted only after job 56166927 completes,
-returns exit code 0:0, produces its JSON result file, and reports zero
-correctness failures.
+The first one-node submission (job 56166927) failed because the job could not
+create its run directory under /scratch/kgregory. I changed both MPI batch
+scripts to use Kieren/tmp under the submission directory.
+
+The corrected one-node job 56167652 completed (N=4,000; 1, 2, and 4 ranks).
+The two-node job 56168145 completed (N=20,000; 1, 2, 4, and 8 ranks, with
+four ranks placed on each node at eight ranks). Both jobs used regular and
+synthetic irregular CSR inputs, one warm-up and five measured runs per
+configuration. All output comparisons passed with zero failures.
+
+For N=20,000, four ranks gave the lowest median runtime: 25.239 ms for the
+regular input and 25.220 ms for the irregular input. Relative to each input's
+one-rank MPI run, these are 1.534× and 1.539× speedup. At eight ranks, median
+times increased to 30.166 ms and 30.484 ms. The smaller N=4,000 one-node
+experiment was fastest at two ranks. These jobs use different input sizes, so
+their absolute runtimes are not a direct scaling comparison.
+
 
 November 30, 2026 — Successful Expanse MPI scaling experiments
 
