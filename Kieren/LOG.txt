@@ -30,13 +30,10 @@ Experiment configuration:
   OpenMP schedules: static, dynamic, guided
   Repetitions: 1 warm-up and 5 measured runs per configuration
   Correctness reference: Rolando's sequential v21 implementation
-runtime decreased from 10.033 ms to 8.408 ms, giving 1.193x speedup and
-  Slurm job ID: JOB_ID
 
 Updated the shared Python benchmark helper for Expanse's default Python 3.6.
 The changes replaced math.prod and newer subprocess.run arguments with
 Python 3.6-compatible equivalents. Submitted the OpenMP experiment.
-Results and correctness status: pending job completion.
 
 November 29, 2026 — First Expanse job and source-file correction
 
