@@ -10,10 +10,12 @@ A local OpenMP pilot was completed on a virtual AMD machine. It showed
 improvement in the sparse stage with more threads, but limited improvement
 in total time because the dense stage used serial BLAS. These local results
 are preliminary and are not presented as Expanse results.
+
 AI interaction: ChatGPT assisted with benchmark-script design, correctness
 checks, experiment organization, and interpretation of the preliminary
 timings. I retained the raw measurements and did not assume that a scheduling
 strategy was best based on the local pilot.
+
 November 29, 2026 — Expanse OpenMP experiment
 Recreated the benchmark scripts and C sources on Expanse without a Git
 checkout. Prepared a Slurm job using the fsu125 allocation and the shared
@@ -261,3 +263,59 @@ AI interaction: ChatGPT helped diagnose the failed scratch-directory
 configuration, organize the MPI results, calculate scaling observations,
 and distinguish supported conclusions from claims that require
 additional measurements.
+
+November 30, 2026 - Expanse MPI scaling experiments
+
+I prepared the MPI benchmark using Zack's mpi_baseline.c and Roly's portable
+sequential v15 as the numerical reference. MPI speedup uses the one-rank MPI
+median as its baseline; v15 is used only for correctness checking. The batch
+jobs used GCC 10.2.0, Open MPI 4.1.1, and the fsu125 allocation.
+
+The first one-node job, 56166927, failed with exit code 1 before compilation.
+The script attempted to create a directory under /scratch/kgregory, where I
+did not have write permission. No timings from this job were analyzed. I
+changed both MPI batch scripts to create per-job directories under Kieren/tmp
+in the submission directory, then checked their shell syntax.
+
+The corrected one-node job, 56167652, completed successfully in 32 seconds.
+It used N=4,000, F=128, H=64, and 64,000 nonzeros. Regular and synthetic
+irregular inputs were each tested with 1, 2, and 4 ranks. Each configuration
+had one warm-up and five measured runs. All six rank/workload configurations
+passed correctness checks with zero failures.
+
+Two ranks gave the lowest one-node median runtime. The regular workload fell
+from 10.624 ms at one rank to 8.246 ms at two ranks, for 1.288x speedup and
+64.4% efficiency. The irregular workload fell from 10.033 ms to 8.408 ms,
+for 1.193x speedup and 59.7% efficiency. Four ranks were slightly slower
+than two ranks for both workloads. The experiment did not isolate the
+individual overheads responsible for that difference.
+
+The two-node allocation job, 56168145, completed successfully in 108
+seconds. It used N=20,000, F=128, H=64, and 320,000 nonzeros. Both workloads
+were tested with 1, 2, 4, and 8 ranks. The eight-rank placement used four
+ranks on exp-3-37 and four ranks on exp-3-38. All eight rank/workload
+configurations passed correctness checks with zero failures.
+
+Four ranks gave the lowest median runtime in the larger experiment. Regular
+runtime fell from 38.729 ms at one rank to 25.239 ms at four ranks, for
+1.534x speedup and 38.4% efficiency. Irregular runtime fell from 38.805 ms
+to 25.220 ms, for 1.539x speedup and 38.5% efficiency. At eight ranks,
+runtime increased to 30.166 ms regular and 30.484 ms irregular, while
+efficiency fell to about 16%. Communication and synchronization across
+nodes may have contributed to the slowdown, but this benchmark did not
+measure those costs separately.
+
+Both jobs saved raw per-run timings, medians, input and source hashes, rank
+counts, speedups, efficiency, and correctness results in:
+Kieren/results/mpi-one-node-56167652.json
+Kieren/results/mpi-two-node-56168145.json
+
+The one-node and two-node experiments used different matrix sizes, so I
+compare rank scaling within each job rather than their absolute runtimes.
+The irregular matrices are deterministic synthetic workloads, not sampled
+real-world power-law graphs.
+
+AI interaction: ChatGPT helped identify the directory-permission failure,
+review the benchmark calculations, and edit the written analysis. I checked
+the conclusions against the Slurm output and saved JSON results, and kept
+possible communication costs separate from directly measured timings.
