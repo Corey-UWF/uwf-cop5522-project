@@ -73,7 +73,7 @@ Input configuration:
 | Irregular | 2 | 8.408 ms | 1.193x | 59.7% |
 | Irregular | 4 | 8.573 ms | 1.170x | 29.3% |
 
-Two ranks produced the lowest median time for both workloads. Four ranks were slightly slower than two ranks, indicating that MPI communication, synchronization, and process-management overhead had become larger than the benefit of dividing this relatively small input among more ranks.
+Two ranks produced the lowest median time for both workloads. Four ranks were slightly slower than two ranks. Additional MPI overhead is a plausible explanation, but the experiment did not isolate its components.
 
 All six configurations passed correctness checking with zero failures and zero maximum absolute error.
 
@@ -127,7 +127,7 @@ Four ranks produced the best performance:
 
 Increasing from four to eight ranks increased runtime by approximately 20%. Parallel efficiency also decreased from approximately 38% at four ranks to 16% at eight ranks.
 
-Because the eight-rank configuration crossed two nodes, these results show that inter-node communication and synchronization costs outweighed the benefit of using additional ranks for this workload.
+The eight-rank configuration crossed two nodes and ran slower than four ranks. Inter-node communication and synchronization likely contributed, but their individual costs were not measured in this benchmark.
 
 All eight configurations passed correctness checking with zero failures and zero maximum absolute error.
 
@@ -171,7 +171,7 @@ The MPI implementation produced correct results at every tested rank count.
 
 For the smaller one-node workload, two ranks produced the best performance. For the larger experiment, four ranks produced approximately `1.54x` speedup.
 
-Eight ranks crossed two nodes but performed worse than four ranks. The additional communication and synchronization overhead limited multi-node scalability and reduced parallel efficiency to approximately 16%.
+Eight ranks crossed two nodes but performed worse than four ranks, and parallel efficiency fell to approximately 16%. Communication and synchronization are plausible contributors to the slowdown, alongside other unmeasured costs.
 
 The experiments show that additional MPI ranks do not guarantee better performance. Useful scaling depends on having enough computation per rank to offset communication, synchronization, distribution, and process-management costs.
 
@@ -195,3 +195,5 @@ Raw results:
 Kieren/results/mpi-one-node-56167652.json
 Kieren/results/mpi-two-node-56168145.json
 ```
+
+To regenerate the figures from the committed JSON files, install Matplotlib and run `python3 Kieren/plot_mpi_results.py` from the repository root. The plots are saved in `Kieren/graphs/`.
