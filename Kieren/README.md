@@ -1,6 +1,6 @@
 # Performance Benchmarking and Experimental Analysis
 
-**Primary contribution: Kieren Gregory.** This work measures the sequential v21 implementation and an OpenMP sparse-row prototype on Expanse, and analyzes the team's separate MPI experiments. The computation is $Y=AXW$, with $A$ stored in compressed sparse row (CSR) format. Uneven nonzeros per row can change the work assigned to threads and MPI ranks.
+**Primary contribution: Kieren Gregory.** This work measures sequential v21, an OpenMP sparse-row prototype, and MPI rank scaling on Expanse. It also analyzes the team's separate MPI partitioning experiments. The computation is $Y=AXW$, with $A$ stored in compressed sparse row (CSR) format. Uneven nonzeros per row can change the work assigned to threads and MPI ranks.
 
 ## Benchmark Methodology
 
@@ -32,7 +32,11 @@ The sparse stage improved as threads were added, but dense multiplication remain
 
 The full [OpenMP raw data](results/openmp-56136397.json) contains per-run times, stage times, input and source checksums, machine details, and correctness checks. The [matched comparison](results/comparison-56136397.json) contains five sequential measurements per input and speedups computed against sequential v21. The [earlier independent OpenMP run](results/openmp-56135668.json) documents variation between allocations. The first attempted job `56135607` failed while compiling an incompletely copied v21 source; no timings from that job were used.
 
-## MPI Analysis (Team Measurements)
+## Independent MPI Scaling on Expanse
+
+My [one-node MPI job](results/mpi-one-node-56167652.json) used $N=4{,}000$ and 64,000 nonzeros. Two ranks had the lowest median runtime for regular (8.246 ms, 1.288× relative to one rank) and synthetic irregular input (8.408 ms, 1.193×). My [two-node allocation](results/mpi-two-node-56168145.json) used $N=20{,}000$ and 320,000 nonzeros. Four ranks performed best: 25.239 ms and 1.534× for regular input, 25.220 ms and 1.539× for irregular input. Eight ranks were placed four per node and slowed to about 30 ms, with approximately 16% efficiency. All 14 MPI rank/workload configurations passed correctness against portable sequential v15. MPI speedups use the one-rank MPI median, not v15 time. The jobs used different input sizes, so compare scaling within each job rather than absolute runtimes across jobs. See [MPI methodology and analysis](MPI-BENCHMARK.md) and the [plotting script](plot_mpi_results.py).
+
+## MPI Partitioning Analysis (Team Measurements)
 
 Zack's MPI measurements used **different, larger inputs** (for the cases below, $N=40{,}000$) and must not be ranked directly against the 12,000-row OpenMP times. For the strongly clustered input at 16 ranks on two nodes, nonzero-balanced partitioning reduced median rank-local computation from approximately 10.54 ms (equal-row partitioning) to 6.11 ms. Median MPI elapsed time improved only from 81.02 to 77.99 ms, while CSR distribution took roughly 46–47 ms. Balancing nonzeros helped local computation, but communication limited the total benefit. These are medians from [Zack's two-node MPI results](https://github.com/Corey-UWF/uwf-cop5522-project/blob/zack/mpi-parallelization/Zack/expanse-benchmarks/mpi-multinode-2nodes-56009407.csv), not a separate MPI run by Kieren.
 
