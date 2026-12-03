@@ -310,3 +310,84 @@ AI interaction: ChatGPT helped identify the directory-permission failure,
 review the benchmark calculations, and edit the written analysis. I checked
 the conclusions against the Slurm output and saved JSON results, and kept
 possible communication costs separate from directly measured timings.
+
+December 2, 2026 — Larger-input benchmarking after presentation feedback
+
+After the presentation, I reviewed the feedback that the earlier matrices
+were too small for the intended performance analysis and that their short
+compute times limited the scaling conclusions. I prepared a larger,
+fixed-input experiment on Expanse rather than treating the earlier results
+as conclusive.
+
+The new regular and synthetic irregular CSR matrices each use N=160,000,
+nnz(A)=2,560,000, F=128, H=64, and seed 5522. I retained the same input
+within each thread- or rank-scaling experiment. The OpenMP job tests static,
+dynamic, and guided scheduling at 1, 2, and 4 threads. The MPI jobs test
+1, 2, and 4 ranks on one node and 1, 2, 4, and 8 ranks in a two-node
+allocation. Each configuration has one warm-up and ten measured runs.
+I updated the embedded sequential comparison to use ten measured runs as
+well.
+
+I copied the working batch scripts to separate 160k versions, retained
+per-job run directories, increased their time limits, checked shell syntax,
+and checked for spaces after continuation backslashes. I submitted the MPI
+jobs with success dependencies so the experiments would run sequentially
+without competing for file-system resources.
+
+The sequential/OpenMP job completed successfully. Sequential v21 medians
+were 221.334 ms for regular input and 213.530 ms for synthetic irregular
+input. All 18 OpenMP configurations passed numerical correctness checks.
+Guided scheduling at four threads gave the lowest median in this job:
+114.823 ms regular (1.928x speedup versus sequential v21, 25.68 GFLOP/s)
+and 113.509 ms irregular (1.881x, 25.98 GFLOP/s). Static scheduling was
+close. These are observations from this allocation, not a claim that
+guided scheduling is universally best. The 28-minute Slurm job duration
+includes repeated text-file input and output; the reported computation
+times exclude file I/O.
+
+The larger input produced stronger observed OpenMP speedup than the
+earlier 12,000-row experiment. Compute times are still measured in
+milliseconds, so I will examine their run-to-run spread and the planned
+200,000-row experiment before updating the final conclusions. The
+irregular workload is synthetically skewed, not a sampled real-world
+power-law graph.
+
+AI interaction: ChatGPT helped plan the fixed-input scaling experiment,
+check the batch-script edits, distinguish Slurm wall time from computation
+time, and calculate speedup, efficiency, and nominal GFLOP/s. I ran the
+jobs on Expanse and checked the saved outputs and correctness results.
+
+December 3, 2026 — One-node MPI results and two-node retry
+
+The 160,000-row one-node MPI job completed successfully in 12 minutes
+45 seconds of Slurm elapsed time. It tested regular and synthetic irregular
+matrices with 1, 2, and 4 ranks, using one warm-up and ten measured runs
+per configuration. All six configurations matched the portable sequential
+v15 numerical reference with zero correctness failures.
+
+For the regular input, median MPI elapsed time decreased from 617.894 ms
+at one rank to 331.644 ms at four ranks, giving 1.863x speedup and 46.6%
+efficiency. For the irregular input, it decreased from 605.070 ms to
+290.075 ms, giving 2.086x speedup and 52.1% efficiency. These speedups
+use the one-rank MPI result as their baseline. The MPI timer includes
+distribution, computation, and gathering, but excludes file input and
+output. Its timing boundary differs from the sequential/OpenMP timer.
+
+The first two-node job started on two compute nodes and passed its initial
+eight-rank hostname check. It then failed during a later MPI launch when
+Open MPI reported that an ORTE daemon stopped communicating with mpirun.
+The job exited with code 1 and produced no complete benchmark JSON.
+I excluded its partial measurements from the analysis. The evidence does
+not establish whether the failure was transient or repeatable; the Slurm
+dependency had already cleared and the job had started.
+
+I submitted a retry of the unchanged two-node script as job 56212280.
+Its outcome remains pending at the time of this entry. I will check its
+correctness and raw timings before using any two-node results. The planned
+200,000-row experiments have not yet been run.
+
+AI interaction: ChatGPT helped interpret the one-node speedup and
+efficiency, check all six saved correctness results, and distinguish the
+MPI launcher failure from a dependency or shell-syntax error. I verified
+the job states and output on Expanse and retained the failed job in the
+record without using it for performance claims.
