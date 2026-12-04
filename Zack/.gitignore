@@ -7,6 +7,9 @@ mpi-adaptive
 mpi-balanced
 mpi-hybrid
 mpi-nodeshared
+mpi-nodeshared-spec
+mpi-nodeshared-proposal
+mpi-scalable
 mpi-*-timed
 sequential-v21
 project-[1-4]

@@ -1,0 +1,239 @@
+COP 5522 - Parallel and Distributed Programming
+Term Project 1: Sequential Performance Engineering
+Contributor: Rolando Veliz
+Development log
+Coverage: earlier experiments through October 4; final experiments and handoff,
+November 21-22, 2026; reporting and oral preparation, November 26-30, 2026.
+
+This is a retrospective chronological summary of significant development work,
+based on retained experiment records and terminal output. Date ranges are used
+where exact dates are unavailable. This log covers only my sequential contribution.
+
+------------------------------------------------------------------------
+01 | Through October 4, 2026 | Establish the computation and baseline
+Activity: Reviewed the project specification and reference algorithm. The
+required product is Y=AXW, with CSR A, dense X and W, and a dense output Y.
+Compared the two associations, (AX)W and A(XW), while preserving the required
+four-file command-line interface.
+Decision/result: Keep the work single-process and single-threaded. Preserve
+the professor's reference source and adapt only the timer for the portable
+baseline. Verify the sample output and use the reference computation for
+numerical comparison. The dense and CSR input format and timed computation are
+retained.
+
+02 | Through October 4, 2026 | Portable kernel experiments
+Activity: Used a controlled synthetic benchmark with N=4000, F=128, H=64 and
+64000 nonzeros (16 per row). Tested restrict, feature blocking (16, 32, 64,
+128), and prefetch distances 0, 1, 2 and 4. Examined GCC vectorization reports
+and generated code; ran on the development VM and target systems.
+Decision/result: Restrict regressed in the tested configuration. Smaller
+blocks and prefetching gave mixed results across machines. The portable kernel
+checkpoint retained feature block 128, no software prefetch, and i-k-j dense
+loop ordering. The dense inner j loop accesses rows contiguously and was
+vectorized by GCC; locality and SIMD jointly explain the improvement. The
+experiment does not isolate SIMD as the sole cause or establish a cache-miss
+explanation.
+
+03 | Through October 4, 2026 | File-driven optimized versions
+Activity: Developed the optimized sequential (AX)W implementation using the
+optimized CSR kernel and i-k-j dense multiply; the reassociated sequential
+A(XW) implementation reused those kernels.
+Decision/result: The portable baseline and optimized sequential (AX)W produced
+identical full outputs. Reassociated sequential A(XW) passed the
+floating-point tolerance checks. For the primary shape the sparse stage
+requires 16.384M versus 8.192M FLOPs; the dense stage requires 65.536M in
+either order. A(XW) therefore reduces total nominal FLOPs from 81.920M to
+73.728M. The October progress report recorded early five-measurement tests;
+those are not combined with the later six-implementation or final adaptive
+runs.
+
+04 | By November 21, 2026 | Introduce serial OpenBLAS
+Activity: Following the professor's suggestion, replaced the hand-written
+dense kernel with serial SGEMM in the BLAS (AX)W implementation and the
+reassociated BLAS A(XW) implementation. Checked the installed library and
+architecture selection on cs-ssh and Expanse.
+Decision/result: Use OpenBLAS 0.3.15 in single-threaded mode. On cs-ssh,
+explicit OPENBLAS_CORETYPE=SkylakeX improved isolated SGEMM median time from
+3.182 ms to 0.743 ms (about 4.28x). Use OPENBLAS_NUM_THREADS=1. On Expanse use
+serial /lib64/libopenblas.so.0 (Zen); do not force an Intel architecture.
+
+05 | November 21, 2026 | Investigate unexpected sparse-stage slowdown
+Activity: Compared the two BLAS variants at equal sparse widths (F=H=64).
+Tested different BLAS architecture selections, delays after SGEMM, and
+pre-touching the intermediate. Inspected vectorization and hardware counters.
+Decision/result: CSR function bodies were identical, yet the problematic
+inlined execution retired about 1.9x as many instructions; cache misses were
+not higher. Forcing the CSR function out of line made equal-work instruction
+counts and timings converge. This pointed to compiler call-site code
+generation, not a proven cache or AVX-specific penalty.
+Evidence: retained November 21 terminal transcripts and consolidated results.
+
+06 | November 21, 2026 | Isolate compiler attributes and freeze fixed-order BLAS A(XW)
+Activity: Compared original, noinline, noclone and both attributes on cs-ssh;
+repeated noinline comparisons on Expanse.
+Decision/result: cs-ssh median ms: original 3.344; noinline 2.350; noclone
+3.340; both 2.354. Noinline reduced runtime 29.73%; noclone alone was nearly
+neutral. Expanse original 2.787 ms versus noinline 2.240 ms, 19.63% lower.
+Keep noinline alone. Freeze fixed-order BLAS A(XW) with the same optimized CSR
+body and BLAS.
+Source SHA-256 (fixed-order BLAS A(XW) with noinline):
+33d4dc6cab032946b9626c3971d1e57d2f331c4b53568745c2e30959ad038b7d
+
+07 | November 21, 2026 | Controlled six-implementation comparison
+Activity: Ran six sequential implementations with three warmups and seven
+measured rounds, rotating implementation order; checked numerical correctness.
+Used one process and one thread on Intel Xeon Gold 6338N and AMD EPYC 7742
+(GCC 8.5).
+Runtime is the principal metric because nominal operation counts differ.
+Result (median ms; speedups vs each platform's baseline):
+Implementation                         cs-ssh ms     Expanse ms
+Portable sequential baseline              32.329         31.862
+Optimized sequential (AX)W                 7.303          6.891
+Reassociated sequential A(XW)              5.209          5.492
+BLAS (AX)W                                 2.921          3.512
+Reassociated BLAS A(XW)                    3.231          2.899
+Fixed BLAS A(XW) + noinline                 1.961          2.314
+Fixed BLAS A(XW) + noinline speedup: 16.486x on cs-ssh; 13.766x on Expanse.
+Unrounded medians: cs-ssh 32.329300 -> 1.961010 ms; Expanse
+31.861500 -> 2.314490 ms. These are within-campaign comparisons.
+All reported correctness checks passed. Expanse job 55935041.
+
+08 | November 21, 2026 | Reverse dimension test
+Activity: Used the first 64 columns of the original X and transposed W to
+create F=64, H=128 inputs while retaining the exact original A. Tested the
+fixed BLAS implementations with reversed sparse-stage widths.
+Decision/result: BLAS (AX)W beat fixed BLAS A(XW) with noinline on both
+machines: cs-ssh 2.815 versus 3.715 ms; Expanse 2.926 versus 3.501 ms. This
+motivated an adaptive decision. Because those implementations differ in their
+inlining policy, the later comparison of fixed and adaptive BLAS (both with
+noinline) is cleaner evidence for reassociation.
+Evidence: Expanse job 55935085, preserved in Roly/evidence/expanse-20261121/.
+
+09 | November 21, 2026 | Irregular sparse structures
+Activity: Generated A060 and A075, both with N=4000 and 64000 nonzeros, but
+with nonuniform row degrees and a different column-index pattern. Retained the
+primary dense dimensions and tested the portable baseline, BLAS (AX)W, and
+fixed BLAS A(XW) with noinline.
+Result (median ms; base = portable baseline, AXW = BLAS (AX)W, fixed = BLAS
+A(XW) with noinline):
+Structure   Intel base   Intel AXW  Intel fixed   AMD base    AMD AXW   AMD fixed
+Regular         32.403       2.879        2.176     31.824      3.499       2.156
+A060            32.017       3.447        2.110     32.227      3.777       2.616
+A075            32.177       3.387        2.083     32.234      3.758       2.600
+Decision: Fixed BLAS A(XW) with noinline was fastest for the tested structures
+on both platforms, but its relative response differed: Intel about 3-4% lower
+runtime, AMD about 21% higher. The results do not establish universal
+robustness or extrapolate to parallel load balance. All tested numerical
+comparisons passed.
+Evidence: Expanse job 55935145; irregular benchmark script and evidence.
+
+10 | November 21-22, 2026 | Adaptive BLAS implementation
+Activity: Developed Adaptive BLAS from fixed BLAS A(XW), retaining the
+optimized kernel and noinline policy. Selected A(XW) if H<=F and (AX)W
+otherwise. Tested both paths against the portable sequential baseline and the
+corresponding fixed-order reference outputs.
+An early seven-round comparison suggested a small apparent loss on the primary
+shape, so a longer paired experiment was conducted.
+Decision/result: The 21-round paired cs-ssh test showed primary fixed BLAS
+A(XW) with noinline at 2.082700 ms versus adaptive BLAS at 2.007910 ms (12/9
+wins/losses for adaptive). On the reverse shape, BLAS (AX)W ran at 2.358830 ms
+versus adaptive BLAS at 2.289680 ms (17/4 wins/losses). The latter comparison
+includes a difference in CSR inlining, so it is not pure evidence of the
+adaptive rule. Preserve the adaptive source and both correctness
+relationships.
+
+11 | November 22, 2026 | Native compiler A/B test on cs-ssh
+Activity: Built the exact adaptive BLAS source with -O3 and with -O3
+-march=native -mtune=native. Verified outputs and tested 21 paired rounds with
+five warmups. GCC selected icelake-server for native compilation.
+Result: Primary 2.097180 to 1.889250 ms (9.91% lower); reverse 2.270740 to
+2.150420 ms (5.30% lower). Outputs remained byte-identical. Keep -O3 as the
+portable default; native compilation is optional on the intended system.
+
+12 | November 22, 2026 | Final Expanse validation
+Activity: Job 55942327 on exp-13-09, AMD EPYC 7742, GCC 8.5. Verified source
+and input hashes; compiled five configurations. Used serial OpenBLAS 0.3.15,
+one task, one CPU and explicit CPU binding. Ran three warmups and 21 measured
+rotated rounds per configuration for each of two shapes (210 timed runs).
+Result (median microseconds):
+Configuration                         Primary        Reverse
+Portable sequential baseline          31669.700      29922.400
+BLAS (AX)W                             3337.010       2659.690
+Fixed BLAS A(XW) + noinline             1946.710       3044.070
+Adaptive BLAS, portable build          1968.070       2125.770
+Adaptive BLAS, native build            1898.400       2067.470
+Primary fixed BLAS A(XW) / adaptive portable: 0.9891x, 11/10 wins/losses,
+paired median 1.0021x; practically tied. Reverse fixed BLAS A(XW) / adaptive
+portable: 1.4320x, 30.17% lower runtime, 21/0 wins/losses, median paired
+speedup 1.4256x. Native gains over adaptive portable: 3.54% primary, 2.74%
+reverse. Final cumulative speedups over the portable sequential baseline:
+16.6823x primary, 14.4730x reverse (94.01% and 93.09% lower runtime).
+Correctness: All eight optimized-versus-baseline comparisons passed, with zero
+failures. Absolute/relative tolerances 1e-4. Primary adaptive outputs matched
+fixed BLAS A(XW) with noinline; reverse adaptive outputs matched BLAS (AX)W
+byte-for-byte. The error file was empty.
+Decision: Retain Adaptive BLAS as the final sequential implementation and
+freeze the exact source.
+
+13 | November 22, 2026 | Documentation and team handoff
+Activity: Preserved the historical baseline-through-fixed-order results and
+added a separate adaptive validation record, updated README, and copied the
+final Expanse job script, output, CSV, empty error file and SHA-256 manifest
+to the team repository. Verified checksums, staged only intended changes, and
+pushed the feature branch.
+The final record uses fixed BLAS A(XW) versus adaptive BLAS (both noinline)
+as the primary reverse-shape comparison, with BLAS (AX)W as context.
+Result: commits 547cbcb and 850065d; PR #2 from
+roly/sequential-blas-optimization to main. No merge performed in this
+workflow.
+Activity: A team member requested the exact benchmark inputs. Copied A, X, W
+from the frozen primary files, verified against their original SHA-256 hashes,
+and added README.txt and SHA256SUMS.txt under Roly/benchmarks/primary-inputs/.
+Result: commit 50f44c7 pushed to the same branch; local and remote HEAD
+matched.
+
+14 | November 26-29, 2026 | Presentation and findings report
+Activity: Prepared two presentation slides, a private speaking guide and Q&A,
+then compiled a sequential engineering report with charts and comparisons.
+Decision/result: Present the strongest supported findings, including the
+failed or mixed optimizations and limitations. Keep the team parallel results
+separate. Recomputed the final Expanse medians and paired comparisons from all
+210 timed measurements; no new benchmark executions were performed for this
+report.
+
+15 | November 30, 2026 | Final team report and oral presentation materials
+Activity: Condensed the sequential report to two pages for the combined
+five-to-seven-page team report. Prepared horizontal and vertical half-slide
+layouts and retained a two-content-slide presentation for detailed discussion.
+Updated the private oral guide with the same cross-platform figures, BLAS
+and SGEMM definitions, and the earlier paired cs-ssh and native A/B results.
+Decision/result: Show the matched cross-platform speedups (16.49x on cs-ssh
+and 13.77x on Expanse) alongside the separately labeled final Expanse results
+(16.68x cumulative native speedup and 30.17% reverse-shape reduction with
+portable builds). The cs-ssh native A/B timings are not divided into the
+baseline of another campaign. No new benchmark runs or changes to the frozen
+source were made.
+
+------------------------------------------------------------------------
+REPRODUCIBILITY REFERENCES
+Team repository: Corey-UWF/uwf-cop5522-project
+Feature branch: roly/sequential-blas-optimization
+PR: https://github.com/Corey-UWF/uwf-cop5522-project/pull/2
+Final source: Roly/src/project1_fileio_blas_adaptive_v21.c
+SHA-256:
+d06dfafef6c9465cdfb86d0f75b7434b05614209c94ccdc6d67d27d79514769a
+Historical record: Roly/results/sequential-final-20261121.md
+SHA-256:
+001fda4a4849004c0b34744e1db66bb6ff9eacf9cf90d1d3d5025574060bb5fe
+Final record: Roly/results/sequential-v21-adaptive-20261122.md
+SHA-256:
+ef1cf2bfe1bf1ce97bee5d642167732eb89bcd06c3e33dc51a386746807bedd1
+Evidence: Roly/evidence/expanse-20261121/ and
+Roly/evidence/expanse-v21-20261122/ (job scripts, output, manifests, final
+CSV).
+Primary files: Roly/benchmarks/primary-inputs/ (three inputs and checksums).
+The original Roly/docs/LOG.txt, if maintained by the team, should be
+preserved; this consolidated log is intended to complement or be reconciled
+with it.
+------------------------------------------------------------------------
+END OF SEQUENTIAL DEVELOPMENT LOG

@@ -1,0 +1,24 @@
+MPICC ?= mpicc
+CC ?= gcc
+CFLAGS ?= -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2
+CPPFLAGS ?=
+LDFLAGS ?=
+BLAS_DIR ?=
+BLAS_LIBS ?= -lopenblas -lm
+ifneq ($(strip $(BLAS_DIR)),)
+BLAS_FLAGS = -L$(BLAS_DIR) -Wl,-rpath,$(BLAS_DIR)
+endif
+TARGETS = mpi-factor-control mpi-factor-overlap mpi-factor-hw3 mpi-factor-combined
+.PHONY: all clean
+all: $(TARGETS) test-matrix-rect-factorial
+# Same translation units, compiler options and library linkage for all four builds.
+mpi-factor-control: FACTORS = -DHW3_KERNEL=0 -DHW3_OVERLAP=0
+mpi-factor-overlap: FACTORS = -DHW3_KERNEL=0 -DHW3_OVERLAP=1
+mpi-factor-hw3: FACTORS = -DHW3_KERNEL=1 -DHW3_OVERLAP=0
+mpi-factor-combined: FACTORS = -DHW3_KERNEL=1 -DHW3_OVERLAP=1
+$(TARGETS): mpi_nodeshared_hw3_factorial.c matrix_rect.c matrix_rect.h
+	$(MPICC) $(CPPFLAGS) $(CFLAGS) $(FACTORS) -o $@ $(filter %.c,$^) $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+test-matrix-rect-factorial: test_matrix_rect.c matrix_rect.c matrix_rect.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+clean:
+	rm -f $(TARGETS) test-matrix-rect-factorial

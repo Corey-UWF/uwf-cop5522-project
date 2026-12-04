@@ -1,0 +1,16 @@
+# Standalone experiment; does not modify submission Makefile.
+MPICC ?= mpicc
+CFLAGS ?= -O3 -std=c11 -Wall -Wextra -pedantic
+CPPFLAGS ?=
+LDFLAGS ?=
+BLAS_LIBS ?= -lopenblas -lm
+BLAS_DIR ?=
+ifneq ($(strip $(BLAS_DIR)),)
+  BLAS_FLAGS := -L$(BLAS_DIR) -Wl,-rpath,$(BLAS_DIR)
+endif
+.PHONY: all
+all: mpi-nodeshared-control mpi-nodeshared-overlap
+mpi-nodeshared-control: mpi_nodeshared_hw3_overlap.c
+	$(MPICC) $(CPPFLAGS) $(CFLAGS) -DHW3_OVERLAP=0 -o $@ $< $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+mpi-nodeshared-overlap: mpi_nodeshared_hw3_overlap.c
+	$(MPICC) $(CPPFLAGS) $(CFLAGS) -DHW3_OVERLAP=1 -o $@ $< $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)

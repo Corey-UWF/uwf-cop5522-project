@@ -1,0 +1,73 @@
+make: Entering directory '/home/zwhalen/Final_Project/expanse-build-hw3-kernel-56146926'
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=0 -o mpi-nodeshared-openblas mpi_nodeshared_hw3_kernel.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=1 -o mpi-nodeshared-hw3 mpi_nodeshared_hw3_kernel.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen/gcc-8.5.0/gcc-10.2.0-npcyll4gxjhf4tejksmdzlsl3d3usqpd/bin/gcc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -o test-matrix-rect test_matrix_rect.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+make: Leaving directory '/home/zwhalen/Final_Project/expanse-build-hw3-kernel-56146926'
+PASS m=0 n=64 k=128 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=0 n=64 k=128 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=0 k=7 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=5 n=0 k=7 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=0 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=0 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=1 n=1 k=1 pad=0 max_double_error=2.98e-08 max_blas_difference=0
+PASS m=1 n=1 k=1 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=3 pad=0 max_double_error=5.68e-08 max_blas_difference=5.96e-08
+PASS m=5 n=7 k=3 pad=3 max_double_error=5.03e-08 max_blas_difference=5.96e-08
+PASS m=6 n=16 k=17 pad=0 max_double_error=4.07e-07 max_blas_difference=5.96e-07
+PASS m=6 n=16 k=17 pad=3 max_double_error=3.81e-07 max_blas_difference=5.96e-07
+PASS m=7 n=17 k=13 pad=0 max_double_error=2.69e-07 max_blas_difference=4.77e-07
+PASS m=7 n=17 k=13 pad=3 max_double_error=2.92e-07 max_blas_difference=3.58e-07
+PASS m=13 n=31 k=29 pad=0 max_double_error=7.49e-07 max_blas_difference=7.15e-07
+PASS m=13 n=31 k=29 pad=3 max_double_error=8.87e-07 max_blas_difference=4.77e-07
+PASS m=12 n=32 k=31 pad=0 max_double_error=7.97e-07 max_blas_difference=7.15e-07
+PASS m=12 n=32 k=31 pad=3 max_double_error=1.15e-06 max_blas_difference=9.54e-07
+PASS m=193 n=195 k=197 pad=0 max_double_error=9.48e-06 max_blas_difference=6.68e-06
+PASS m=193 n=195 k=197 pad=3 max_double_error=1.02e-05 max_blas_difference=8.11e-06
+PASS m=191 n=192 k=193 pad=0 max_double_error=9.53e-06 max_blas_difference=8.58e-06
+PASS m=191 n=192 k=193 pad=3 max_double_error=9.89e-06 max_blas_difference=6.68e-06
+PASS m=2500 n=64 k=128 pad=0 max_double_error=7.16e-06 max_blas_difference=8.58e-06
+PASS m=2500 n=64 k=128 pad=3 max_double_error=7.47e-06 max_blas_difference=6.68e-06
+PASS m=2500 n=128 k=64 pad=0 max_double_error=4.04e-06 max_blas_difference=3.81e-06
+PASS m=2500 n=128 k=64 pad=3 max_double_error=4.4e-06 max_blas_difference=3.34e-06
+PASS m=625 n=64 k=128 pad=0 max_double_error=7.07e-06 max_blas_difference=6.68e-06
+PASS m=625 n=64 k=128 pad=3 max_double_error=8.74e-06 max_blas_difference=6.68e-06
+PASS m=29 n=513 k=257 pad=0 max_double_error=1.21e-05 max_blas_difference=9.54e-06
+PASS m=29 n=513 k=257 pad=3 max_double_error=1.76e-05 max_blas_difference=9.54e-06
+PASS m=17 n=512 k=65 pad=0 max_double_error=2.41e-06 max_blas_difference=1.91e-06
+PASS m=17 n=512 k=65 pad=3 max_double_error=3.02e-06 max_blas_difference=2.86e-06
+
+== regular_A_XW: sequential v21 median (compute only) = 20.573 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_A_XW 16 openblas: PASS: 2560000 values; max abs error 3.05e-05
+validation regular_A_XW 16 hw3: PASS: 2560000 values; max abs error 2.29e-05
+   16 openblas       13.736    2.679    3.669    8.022    0.788    2.293     2.73   81.711
+      dense kernel max 3.645 ms
+   16 hw3            12.953    2.689    2.963    7.222    0.786    2.296     2.72   74.893
+      dense kernel max 2.944 ms
+
+== clustered_A_XW: sequential v21 median (compute only) = 24.544 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation clustered_A_XW 16 openblas: PASS: 2560000 values; max abs error 0.0078
+validation clustered_A_XW 16 hw3: PASS: 2560000 values; max abs error 0.0098
+   16 openblas       17.541    2.682    3.875    8.213    2.513    4.706     2.74   85.080
+      dense kernel max 3.850 ms
+   16 hw3            16.585    2.686    2.926    7.224    2.520    4.768     2.70   81.988
+      dense kernel max 2.907 ms
+
+== regular_AX_W: sequential v21 median (compute only) = 21.192 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_AX_W 16 openblas: PASS: 5120000 values; max abs error 1.53e-05
+validation regular_AX_W 16 hw3: PASS: 5120000 values; max abs error 2.29e-05
+   16 openblas       14.148    2.685    0.000    3.940    3.134    4.571     3.60   84.279
+      dense kernel max 2.417 ms
+   16 hw3            13.648    2.713    0.000    3.988    2.579    4.489     3.56   81.230
+      dense kernel max 1.820 ms
+
+== clustered_AX_W: sequential v21 median (compute only) = 24.947 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation clustered_AX_W 16 openblas: PASS: 5120000 values; max abs error 0.000183
+validation clustered_AX_W 16 hw3: PASS: 5120000 values; max abs error 0.0079
+   16 openblas       16.086    2.667    0.000    3.940    4.442    5.248     3.57   80.644
+      dense kernel max 2.819 ms
+   16 hw3            15.582    2.668    0.000    3.947    3.783    5.222     3.52   84.689
+      dense kernel max 2.230 ms

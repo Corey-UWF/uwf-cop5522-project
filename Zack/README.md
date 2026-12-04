@@ -293,6 +293,31 @@ about 14 ms on a root-only `XW`, about 17 ms broadcasting the 10 MB intermediate
 to every rank, and about 7 ms scattering/gathering, but only about 1 ms on local
 sparse compute. The sequential OpenBLAS version (about 21-25 ms) beat the 16-rank runs.
 
+### Place in the project
+
+The proposal commits the MPI work to row-based vs nonzero-balanced partitioning,
+the cost of distributing or replicating dense data, communication volume, and
+multi-node scaling. The progress report maps the baseline to `project-3` and the
+tuned parallel version to `project-4`. The MPI programs form one chain, where each
+step answers a question the previous one raised (details are in `LOG.txt`):
+
+| Step | Program | Question | What was learned |
+|---|---|---|---|
+| Baseline (`project-3`) | `mpi_baseline.c` | Is a simple row-partitioned `(AX)W` correct? | Yes; it is the reference for every later version. |
+| Adaptive | `mpi_adaptive.c` | Does Rolando's `A(XW)` finding carry over? | `A(XW)` when `H <= F`, otherwise `(AX)W`. |
+| Balanced | `mpi_balanced.c` | Does balancing nonzeros fix load imbalance? | It evens out nonzeros (imbalance 2.69 to 1.003 on the clustered matrix) but runtime was mixed, and for `(AX)W` it can give a rank far too many rows. |
+| Hybrid | `mpi_hybrid.c` | Should dense work per row count too? | A per-row cost term fixed that case. |
+| CSR replication / node-aware | `mpi_hybrid_*` | Scatter or replicate the CSR data? | The best choice depends on node count. A warm-up experiment showed that about 40% of one apparent gain came from setup timing, not real end-to-end savings. |
+| Node-shared (`project-4`) | `mpi_nodeshared.c` | Phase data showed communication, not compute, limits scaling. Can it be removed? | Share one copy per node, as described below. |
+
+This version is the response to a measured result: at 16 ranks the earlier versions
+lost to sequential because of data movement, not sparse compute. It does not
+replace the partitioning study; it removes the overhead that hid it. Note that
+it fixes its own cost-based partition, so use the earlier programs for any
+row-based vs nonzero-balanced comparison. It also changes several things at once
+(shared memory, parallel `XW`, partitioning, leader-only communication), so its
+gain cannot be assigned to any single change without a separate ablation.
+
 ### How it works
 
 1. **One shared copy per node.** Ranks on a node share a single MPI-3
@@ -354,8 +379,87 @@ gather on one machine; the test runs 1 (real), 2 and 3 pretend nodes.
 
 All 198 runs passed against both MPICH 4.0 and Open MPI 4.1.2 (Expanse uses Open
 MPI 4.1.1). The largest absolute difference from v21 was `1.2e-4` (regular
-`A(XW)` case), within the `1e-4` absolute plus relative tolerance. **Not yet
-verified:** a real multi-node run over the network, and any run on Expanse.
+`A(XW)` case), within the `1e-4` absolute plus relative tolerance. The Expanse
+runs below were also validated against the sequential reference by the benchmark
+scripts.
+
+### Expanse results
+
+From `expanse-benchmarks/nodeshared-{1,2,4}nodes-*.csv`: `N=40000`, 10 repetitions
+per cell, 16 ranks per node, medians in ms. "Sequential" is the v21 compute-only
+median (`sequential-baseline-56025892.csv`: 21.0, 24.7, 20.8, 24.5 ms for the
+four workloads in the order below). `MPI elapsed` excludes setup and reading the
+input; `setup-inclusive` adds communicator and shared-window setup (not recorded
+for the 1-node job). The ratios against sequential compare an in-timer MPI time
+with a compute-only time, so treat them as indicative.
+
+One node, 16 ranks:
+
+| Workload | Hybrid | Node-shared | Speedup vs hybrid | Speedup vs sequential |
+|---|---:|---:|---:|---:|
+| regular, A(XW) | 30.1 | 7.9 | 3.8x | 2.68x |
+| clustered, A(XW) | 32.6 | 9.3 | 3.5x | 2.66x |
+| regular, (AX)W | 22.3 | 7.4 | 3.0x | 2.82x |
+| clustered, (AX)W | 24.9 | 10.0 | 2.5x | 2.45x |
+
+Several nodes (32 and 64 ranks), node-shared against hybrid:
+
+| Nodes | Workload | MPI elapsed (hybrid / shared) | Setup-inclusive (hybrid / shared) | Elapsed vs sequential |
+|---|---|---:|---:|---:|
+| 2 | regular, A(XW) | 155.0 / 13.9 | 155.6 / 98.3 | 1.51x |
+| 2 | clustered, A(XW) | 159.3 / 18.0 | 159.9 / 99.8 | 1.37x |
+| 2 | regular, (AX)W | 143.8 / 14.8 | 144.3 / 94.7 | 1.40x |
+| 2 | clustered, (AX)W | 149.7 / 17.1 | 150.2 / 101.7 | 1.43x |
+| 4 | regular, A(XW) | 50.8 / 24.0 | 55.8 / 38.2 | 0.88x |
+| 4 | clustered, A(XW) | 50.4 / 27.0 | 59.7 / 40.4 | 0.92x |
+| 4 | regular, (AX)W | 38.9 / 24.6 | 47.3 / 38.6 | 0.84x |
+| 4 | clustered, (AX)W | 40.4 / 27.4 | 48.7 / 41.4 | 0.90x |
+
+What these show, and what they do not:
+
+- **Within a node the redesign works.** It is 2.5-3.8x lower than the hybrid at 16
+  ranks and 2.45-2.82x faster than sequential. That is still only about 15-18%
+  parallel efficiency on 16 ranks, so scaling is far from ideal.
+- **Across nodes it does not beat sequential in a way that matters.** At 4 nodes
+  its elapsed time is above the sequential time (0.84-0.92x), and at 2 nodes the
+  setup-inclusive time (95-102 ms) is several times the 21-25 ms sequential run.
+  For `N=40000` the whole computation is too small to repay moving a 10 MB dense
+  matrix and creating the communicators. The scaling limit is communication and
+  setup, not load imbalance, since the regular matrix, which has no imbalance, shows
+  the same pattern (clustered runs are somewhat slower, so imbalance still costs
+  something).
+- **The advantage over hybrid shrinks as the timer widens.** The 2-node gap is
+  8.7-11.2x on elapsed time but 1.48-1.60x setup-inclusive, and 1.05-1.26x on external
+  wall time, because serial text input and output (seconds per run) dominate for
+  every version. Report which timer each number uses.
+- **The hybrid's 2-node times (144-160 ms) are slower than its 4-node times
+  (39-51 ms) in the raw data.** The cause has not been investigated, so do not
+  attribute the 2-node ratios to node-shared alone.
+
+### Figures
+
+`python3 scripts/make_nodeshared_figures.py` regenerates everything in
+`figures/final/` from the raw CSVs (needs matplotlib 3.4 or newer). It does not
+touch `figures/old/` or `figures/new/`. Each variant keeps one color and marker
+throughout, and every caption names the timer it uses.
+
+| Figure | Shows |
+|---|---|
+| `fig01_single_node_elapsed` | MPI elapsed vs ranks on one node, with the sequential time as a reference. |
+| `fig02_single_node_efficiency` | Parallel efficiency; node-shared reaches about 15-18% at 16 ranks. |
+| `fig03_single_node_phases` | Node-shared phase times. Root-node `XW` falls from about 12 ms at 1 rank to about 5.6 ms at 4 ranks, then stays between 4.9 and 6 ms to 16 ranks; local compute flattens the same way on the regular matrix. This is where scaling stops on one node. The cause (memory bandwidth, shared window, BLAS shape) has not been tested. |
+| `fig04_fixed16_placement` | The same 16 ranks on 1, 2 and 4 nodes, for all four variants, on both MPI elapsed and setup-inclusive time. |
+| `fig05_fixed16_speedup_by_timer` | Node-shared speedup over sequential, by timer. On MPI elapsed it is 2.8-3.0x on one node; with setup included it is 0.66-0.91x, so it is not faster than sequential. |
+| `fig06_end_to_end_wall_time` | Whole-program wall time; the largest gap between variants in any panel is about 0.9 s. |
+| `fig07_nodeshared_phases_by_node` | Node-shared phase times at fixed 16 ranks. On one node the network phases are about 0; at 4 nodes distribution, broadcast and gather are about 9-18 ms each. The `XW` phase barely changes, so the growth is network time, not fewer ranks on the root node. |
+| `fig08_16_ranks_per_node` | 1, 2 and 4 nodes at 16 ranks per node. Node-shared elapsed passes above sequential at 4 nodes. |
+
+Some numbers differ slightly between jobs for the same configuration: node-shared
+regular `A(XW)` at 1 node and 16 ranks is 7.9 ms in the rank sweep and 7.0 ms in
+the fixed-16 job. Figures 01-03 and 08 use the sweep and figures 04-07 use the
+fixed-16 job, so compare within a figure, not across them. The sequential
+reference is `sequential-baseline-56025892.csv` in every figure, whereas the
+older `figures/new/` set read it from each job's own log.
 
 ### Local measurements (not Expanse)
 
@@ -377,16 +481,16 @@ Sequential times are compute only. At 1 rank the new version is about equal to
 sequential (0.87-1.17x), as it should be, and the hybrid is 1.3-2.2x slower
 than the new version. The 16-rank runs are oversubscribed (16 ranks on 8 physical cores) and
 noisy, so they are not shown. This laptop has a different CPU, memory system and
-BLAS from Expanse, so absolute times and scaling will differ. Re-measure on
-Expanse before quoting any number in the report.
+BLAS from Expanse, so absolute times and scaling differ. Prefer the Expanse
+results above for the report; these are kept as the development record.
 
 ### Running the comparison on Expanse
 
 `slurm/compare_nodeshared.sbatch` builds the hybrid and node-shared versions and
 runs `scripts/compare_variants.py` (validation, warm-ups, 10 repetitions) on
-1, 2 or 4 nodes: `sbatch --nodes=2 compare_nodeshared.sbatch`. It follows your
-existing job scripts (flat upload directory, same modules) but has **not been
-run**; check it before submitting.
+1, 2 or 4 nodes: `sbatch --nodes=2 compare_nodeshared.sbatch`. The CSVs behind the
+results above have the columns this script writes; the 2- and 4-node ones add a
+`setup_inclusive` column, so the script was extended after it was first written.
 
 ### Limitations
 
@@ -396,4 +500,186 @@ run**; check it before submitting.
 - The ranks on a node must be able to share memory (MPI-3 windows); the
   `Y` rows of a node must fit one `MPI_Gatherv` (`N*H <= INT_MAX`).
 - Reading and writing text files is serial on rank 0 and now dominates total run
-  time. Parsing the files in parallel is the next place to look for savings.
+  time. Parsing the files in parallel is the next place to look for savings
+  (`mpi_scalable.c`, below, does this).
+
+## Spec-aligned node-shared variants
+
+`mpi_nodeshared.c` differed from the project in a few places. Two new programs
+fix that; `mpi_nodeshared.c` itself is unchanged so earlier results stay reproducible.
+
+| Program | What it is |
+|---|---|
+| `src/mpi_nodeshared_spec.c` | `mpi_nodeshared.c` with only the spec deviations fixed (below). Same shared-window design. |
+| `src/mpi_nodeshared_proposal.c` | The proposal's MPI structure: rank 0 reads, `MPI_Scatterv` gives each rank its own CSR rows, `MPI_Gatherv` collects `Y`. Only X, W and the dense intermediate are shared per node. |
+
+Changes made in both, relative to `mpi_nodeshared.c`:
+
+- **Kernel:** Rolando's v21 sparse kernel (128-column blocks, `noinline`, no
+  `restrict`). His log (entries 05-06) measured `noinline` as 20-30% faster and
+  `restrict` as slower; the old kernel here used `restrict` and no blocking.
+- **Interface:** `A.csr X.dense W.dense Y.dense` (the course form) or the
+  three-file form from the project description. With three files `Y` goes to
+  `$SCALE_OUTPUT` (default `Y.dense`; `-` writes to stdout and the report to stderr).
+  The three-file output location is my assumption; confirm it with the professor.
+- **Partitioning:** the last block always ends at row `n`, so trailing empty rows
+  are never dropped.
+- **Report:** same labels as the baseline/adaptive/balanced programs.
+
+`mpi_nodeshared_proposal.c` additionally keeps a private local CSR per rank
+(row pointers start at zero), so it can be compared against `mpi_nodeshared_spec.c`
+to see what sharing `A` and `Y` inside a node is worth against the proposal's
+scatter/gather. Both use `NODESHARED_TEST_NODES=k` to emulate `k` nodes.
+
+Tests: `tests/test_nodeshared.py` passes for both on MPICH and Open MPI
+(198 runs each, 1 to 16 ranks, real and emulated nodes, every edge case in the
+balanced list), and the three-argument and stdout forms were checked.
+
+## Scalable MPI implementation (`src/mpi_scalable.c`)
+
+Whole-program time on Expanse was 2.6-4.5 s against 8-30 ms of MPI time, because
+rank 0 parsed and printed every text file serially. This program removes that:
+
+- Each rank parses a byte range of every input file, so reading is parallel
+  (ranks on a node share one window, as in node-shared). Any whitespace layout works.
+- Each rank formats its own rows of `Y` and writes them with `MPI_File_write_at`,
+  so no gather is needed. This needs a file system visible to all nodes.
+- Options (environment): `SCALE_PARTITION=equal|nnz|cost|io` (default `io`, which
+  adds the cost of formatting and writing each row; see the results below),
+  `SCALE_XW=replicate|distribute` (default `replicate`), `SCALE_OUTPUT`, and
+  `SCALE_TEST_NODES=k` for emulating nodes. The options exist so the proposal's
+  row-vs-nonzero partitioning and replicate-vs-distribute questions can be
+  measured as ablations.
+- The report keeps the old labels and adds `Program time (read + compute + write)`.
+  `MPI elapsed time` is still the computation/communication timer; `Program time`
+  is the one to compare against the sequential program's total time.
+
+Tests: `tests/test_scalable.py` (15 matrix cases, all option combinations, input
+layouts, output destinations, bad input). 484 runs passed against v21 on both
+Open MPI and MPICH. A run is repeated once if a timer reads negative, which happens
+under WSL where the wall clock steps back about 1 s every 35 s.
+
+## Scaling study on Expanse
+
+`scripts/scaling_study.py` runs any set of programs on any set of datasets,
+validates each against v21 (`1e-4`), alternates variant order, and writes a CSV
+plus a median table. `slurm/scaling_study.sbatch` builds all programs and runs it
+for one node count; `slurm/submit_scaling_study.sh` chains 1, 2 and 4 nodes.
+
+Upload to one directory: `mpi_scalable.c`, `mpi_nodeshared.c`,
+`mpi_nodeshared_spec.c`, `mpi_nodeshared_proposal.c`, `network_probe.c`,
+`scaling_study.py`, `validate_large_outputs.py`, `sequential-v21`, `large-inputs/`,
+`reverse-inputs/`, and the two sbatch files. Then `bash submit_scaling_study.sh`
+(16 ranks per node; pass `64` for more). Variants: `nodeshared`, `nodeshared-spec`,
+`nodeshared-proposal`, `scalable`, `scalable-cost`, `scalable-equal`, `scalable-dist`
+(also `scalable-nnz`); set `SCALING_VARIANTS` to choose. `network_probe` measures
+inter-node bandwidth on multi-node jobs.
+
+### Expanse results (jobs 56170406, 56170407, 56170408)
+
+Raw data: `expanse-benchmarks/scaling-{1,2,4}nodes-*.csv` (10 repetitions per cell, after
+2 warm-ups; all four datasets; 1, 2 and 4 nodes). Figures: `figures/scaling/`, made by
+`python3 scripts/make_scaling_figures.py`. All values below are medians, `N=40000`.
+**`scalable` in these runs used the cost partition, which was the default then. The
+I/O-aware `io` default was measured afterwards; see "Partition rerun" below.**
+The jobs hold the problem size fixed, so they show strong scaling only, not weak scaling.
+
+**Whole program (wall clock, seconds), regular `A(XW)`.** Sequential v21: 1.56 s.
+
+| Nodes x ranks | nodeshared | nodeshared-spec | nodeshared-proposal | scalable |
+|---|---|---|---|---|
+| 1 x 1 | 2.14 | 2.12 | 2.13 | 2.31 |
+| 1 x 4 | 2.22 | 2.19 | 2.21 | 1.04 |
+| 1 x 8 | 2.41 | 2.40 | 2.40 | 1.01 |
+| 1 x 16 | 2.91 | 2.89 | 2.89 | 1.40 |
+| 2 x 16 | 2.75 | 2.75 | 2.78 | 1.35 |
+| 4 x 64 | 2.96 | 3.01 | 2.91 | 1.55 |
+
+- The three node-shared programs are slower than sequential end to end everywhere
+  (0.55-0.75x), because rank 0 still reads and writes the text serially.
+- `scalable` is faster than sequential only up to a point: at best 1.5x on one node with
+  8 ranks (1.9x for regular `(AX)W`, 1.22 s against 2.34 s), about 1.0-1.3x with 2 or 4
+  nodes, and about 0.9x at 2 nodes x 32 ranks. More ranks and more nodes do not help the
+  whole program.
+- Wall time minus the program's own read, compute and write time grows from 0.4 s at one
+  rank to 1.2-1.3 s at 16 or more ranks. I did not measure what causes it (mpirun
+  start-up, MPI initialisation and window setup are the candidates).
+
+**MPI-timer strong scaling on one node, regular `A(XW)`** (sequential compute: 20.5 ms):
+
+| Ranks | nodeshared (ms) | scalable (ms) | scalable speedup | scalable efficiency |
+|---|---|---|---|---|
+| 1 | 19.8 | 20.6 | 1.0x | 99% |
+| 2 | 13.6 | 12.2 | 1.7x | 84% |
+| 4 | 7.3 | 6.5 | 3.2x | 79% |
+| 8 | 5.5 | 4.8 | 4.3x | 53% |
+| 16 | 5.5 | 4.3 | 4.8x | 30% |
+
+Across nodes the `scalable` MPI time stays at 4-5 ms (2 x 16: 4.8, 4 x 16: 5.4,
+4 x 64: 5.0), roughly the cost of computing `XW` once per node (4.7 ms). The
+node-shared programs get slower across nodes (13-15 ms at 2 nodes, 24-42 ms at 4 nodes)
+because they broadcast A and the dense data. **These MPI timers are not comparable between
+the two families:** `scalable` leaves distribution out of its timer because every node
+reads the files itself, and that time is counted in its read timer. Compare them on
+wall time.
+
+**Findings for the proposal's questions**
+
+- *Dense data: replicate or distribute.* On 4 nodes x 16 ranks, distributing `XW` cuts the
+  XW phase from 4.7 ms to 1.4 ms but adds a 25 ms exchange (MPI time 27 ms against 5.4 ms
+  replicated). Recomputing `XW` on each node is cheaper than communicating it.
+- *Proposal structure across nodes.* `nodeshared-proposal` (scatter of CSR rows from rank 0,
+  gather of `Y`) is slow across nodes: 44 ms at 2 x 8 ranks and 120 ms at 2 x 32, against
+  15 ms for `nodeshared`. On one node it is only slightly slower.
+- *Row vs nonzero partitioning.* On the clustered matrix with 8 ranks, balancing nonzeros
+  cut the slowest rank's compute from 8.5 ms (equal rows) to 3.6 ms, but the whole program
+  was slower (1.31 s against 1.05 s) because output formatting and writing scale with rows
+  (481 ms against 226 ms). With parallel output, the partition has to balance the output
+  work too. This is why the `io` partition was added (see "Partition rerun").
+- *Spec-aligned kernel.* `nodeshared-spec` is about the same as `nodeshared` at 8 and 16
+  ranks and a little slower at 1-2 ranks (22.9 against 19.8 ms at one rank, regular
+  `A(XW)`). Rolando's kernel choices come from his sequential measurements, and they did
+  not show a gain in this MPI code.
+- *Unexplained:* `nodeshared` on 4 nodes takes 41.6 ms with 32 ranks but 23.8 ms with 64.
+  I did not investigate this.
+
+Limitations: A is replicated per node (memory per node does not shrink); MPI-IO needs a
+shared file system; the three-file output location is unconfirmed; one problem size only;
+no weak-scaling data; the spread of the 10 runs is not shown in the figures.
+
+### Partition rerun (jobs 56179449, 56179450, 56179451)
+
+The same study was rerun with only `scalable` (now the `io` partition), `scalable-cost`
+(the earlier default) and `scalable-equal`; raw data in
+`expanse-benchmarks/partition-{1,2,4}nodes-*.csv`, figure `figures/scaling/7_partitioning_rerun.png`.
+All cells have 10 repetitions. The `cost` rows reproduce the first study (for example the
+clustered `A(XW)` wall time at 8 ranks: 1.24 s against 1.31 s earlier).
+
+Clustered `A(XW)`, one node, wall time in seconds (sequential v21: 1.62 s):
+
+| Ranks | io | cost | equal |
+|---|---|---|---|
+| 2 | 1.46 | 1.92 | 1.47 |
+| 4 | 1.08 | 1.49 | 1.08 |
+| 8 | 1.00 | 1.24 | 1.01 |
+| 16 | 1.34 | 1.48 | 1.35 |
+
+- `io` is about 20% faster than `cost` on the clustered matrix at 2-8 ranks (format and
+  write 226 ms against 479 ms at 8 ranks). The best whole-program time is 1.00 s, 1.6x
+  faster than sequential.
+- **`io` is not better than equal rows.** The output cost dominates the row weight (about
+  2400 nonzeros per row against 16 nonzeros per row on average), so `io` produces almost the
+  same blocks as `equal`: the slowest rank's compute is 8.6 ms for both, against 3.6 ms
+  for `cost`. On this data the simpler equal-row split gives the same result.
+- On the regular matrix all three partitions are the same, as expected. For clustered
+  `(AX)W` the difference is small (1.20 s for `io` and `equal`, 1.23 s for `cost` at 8 ranks).
+- On 2 and 4 nodes the three partitions differ by less than the run-to-run variation I see
+  between repeated cells (up to about 0.2-0.4 s, for example clustered `A(XW)` at 4 x 16
+  ranks: 1.51 s for `io`, 1.28 s for `equal`, 1.40 s for `cost`), so I do not rank them
+  there.
+- Lesson for the proposal's partitioning question: for the whole program with parallel
+  text output, balancing nonzeros helps the compute phase but hurts the total, because
+  output formatting is proportional to rows. Balancing rows is as good as the I/O-aware
+  weighting for these inputs. The `io` mode is kept because it protects against a matrix
+  whose heavy rows are so extreme that equal rows would unbalance the compute phase, but
+  that case was not tested.
