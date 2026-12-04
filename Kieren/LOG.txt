@@ -391,3 +391,66 @@ efficiency, check all six saved correctness results, and distinguish the
 MPI launcher failure from a dependency or shell-syntax error. I verified
 the job states and output on Expanse and retained the failed job in the
 record without using it for performance claims.
+
+December 4, 2026 — Completed larger-input benchmarking
+
+Following presentation feedback that the original inputs were too small,
+I completed additional Expanse experiments at N=160,000 and N=200,000.
+The matrices had 2,560,000 and 3,200,000 nonzeros, respectively, with
+F=128, H=64, and seed 5522. Each configuration used one warm-up and ten
+measured runs. I retained raw timings and checked numerical correctness
+before interpreting performance.
+
+The 160,000-row sequential/OpenMP job 56200188 completed successfully.
+All 18 OpenMP configurations passed correctness checks. At four threads,
+guided scheduling took 114.823 ms on the regular input and 113.509 ms on
+the synthetic irregular input. Relative to sequential v21, these were
+1.928x and 1.881x speedups. The successful one-node MPI job 56200742
+passed all six correctness configurations. Its four-rank speedups versus
+one-rank MPI were 1.863x regular and 2.086x irregular.
+
+Two initial 160,000-row two-node MPI attempts, jobs 56200743 and
+56212280, failed when an Open MPI ORTE daemon stopped communicating with
+mpirun during repeated launches. Neither failed job contributed timing
+data to the analysis. I checked that Expanse provided Slurm's PMIx
+launcher, changed a copy of the two-node batch script to use srun with
+--mpi=pmix, and submitted job 56212564. That job completed successfully:
+all eight rank/workload configurations passed correctness checks. At
+eight ranks, speedup relative to one rank in the same two-node allocation
+was 3.396x regular and 3.219x irregular.
+
+The 200,000-row jobs also completed successfully: sequential/OpenMP
+56217046, one-node MPI 56217047, and two-node MPI 56217048. The OpenMP
+and one-node MPI jobs had zero correctness failures. Their raw timings
+showed substantial variation, particularly in the one-node shared
+allocation. I retained those measurements but avoided treating their
+median speedups as precise estimates or attributing the variation to a
+specific hardware cause.
+
+The 200,000-row two-node MPI job used srun/PMIx and passed all eight
+correctness configurations. Input and source hashes matched the separate
+one-node MPI job. Within the two-node allocation, regular median MPI
+elapsed time decreased from 618.462 ms at one rank to 181.667 ms at
+eight ranks, for 3.404x speedup and 42.6% efficiency. Synthetic
+irregular time decreased from 600.327 ms to 180.229 ms, for 3.331x
+speedup and 41.6% efficiency. The corresponding effective throughputs
+were 22.55 and 22.73 GFLOP/s. The eight-rank interquartile ranges were
+180.203–185.121 ms regular and 178.845–181.395 ms irregular.
+
+The two-node MPI experiments showed similar scaling at 160,000 and
+200,000 rows. In each experiment, runtime decreased through eight ranks,
+while efficiency declined as ranks increased. These are strong-scaling
+results within each fixed-size allocation. The MPI timer includes
+distribution, computation, and gathering; file input and output are
+excluded. The irregular matrices are deterministic synthetic workloads,
+not sampled real-world power-law graphs. I did not measure communication
+or load-balancing costs separately, so I do not assign the efficiency
+loss to a specific cause.
+
+AI interaction: ChatGPT helped plan the larger fixed-input runs, check
+batch-script settings, calculate speedup, efficiency, and nominal
+GFLOP/s, and examine run-to-run spread. It suggested checking PMIx after
+the repeated mpirun failures. I made and submitted the script changes,
+verified Slurm states and correctness results, compared saved hashes,
+and kept failed or highly variable measurements separate from supported
+performance conclusions.
