@@ -1,0 +1,99 @@
+make: Entering directory '/home/zwhalen/Final_Project/expanse-build-hw3-factorial-56150517'
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=0 -DHW3_OVERLAP=0 -o mpi-factor-control mpi_nodeshared_hw3_factorial.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=0 -DHW3_OVERLAP=1 -o mpi-factor-overlap mpi_nodeshared_hw3_factorial.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=1 -DHW3_OVERLAP=0 -o mpi-factor-hw3 mpi_nodeshared_hw3_factorial.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -DHW3_KERNEL=1 -DHW3_OVERLAP=1 -o mpi-factor-combined mpi_nodeshared_hw3_factorial.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen/gcc-8.5.0/gcc-10.2.0-npcyll4gxjhf4tejksmdzlsl3d3usqpd/bin/gcc  -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2 -o test-matrix-rect-factorial test_matrix_rect.c matrix_rect.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+make: Leaving directory '/home/zwhalen/Final_Project/expanse-build-hw3-factorial-56150517'
+PASS m=0 n=64 k=128 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=0 n=64 k=128 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=0 k=7 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=5 n=0 k=7 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=0 pad=0 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=0 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=1 n=1 k=1 pad=0 max_double_error=2.98e-08 max_blas_difference=0
+PASS m=1 n=1 k=1 pad=3 max_double_error=0 max_blas_difference=0
+PASS m=5 n=7 k=3 pad=0 max_double_error=5.68e-08 max_blas_difference=5.96e-08
+PASS m=5 n=7 k=3 pad=3 max_double_error=5.03e-08 max_blas_difference=5.96e-08
+PASS m=6 n=16 k=17 pad=0 max_double_error=4.07e-07 max_blas_difference=5.96e-07
+PASS m=6 n=16 k=17 pad=3 max_double_error=3.81e-07 max_blas_difference=5.96e-07
+PASS m=7 n=17 k=13 pad=0 max_double_error=2.69e-07 max_blas_difference=4.77e-07
+PASS m=7 n=17 k=13 pad=3 max_double_error=2.92e-07 max_blas_difference=3.58e-07
+PASS m=13 n=31 k=29 pad=0 max_double_error=7.49e-07 max_blas_difference=7.15e-07
+PASS m=13 n=31 k=29 pad=3 max_double_error=8.87e-07 max_blas_difference=4.77e-07
+PASS m=12 n=32 k=31 pad=0 max_double_error=7.97e-07 max_blas_difference=7.15e-07
+PASS m=12 n=32 k=31 pad=3 max_double_error=1.15e-06 max_blas_difference=9.54e-07
+PASS m=193 n=195 k=197 pad=0 max_double_error=9.48e-06 max_blas_difference=6.68e-06
+PASS m=193 n=195 k=197 pad=3 max_double_error=1.02e-05 max_blas_difference=8.11e-06
+PASS m=191 n=192 k=193 pad=0 max_double_error=9.53e-06 max_blas_difference=8.58e-06
+PASS m=191 n=192 k=193 pad=3 max_double_error=9.89e-06 max_blas_difference=6.68e-06
+PASS m=2500 n=64 k=128 pad=0 max_double_error=7.16e-06 max_blas_difference=8.58e-06
+PASS m=2500 n=64 k=128 pad=3 max_double_error=7.47e-06 max_blas_difference=6.68e-06
+PASS m=2500 n=128 k=64 pad=0 max_double_error=4.04e-06 max_blas_difference=3.81e-06
+PASS m=2500 n=128 k=64 pad=3 max_double_error=4.4e-06 max_blas_difference=3.34e-06
+PASS m=625 n=64 k=128 pad=0 max_double_error=7.07e-06 max_blas_difference=6.68e-06
+PASS m=625 n=64 k=128 pad=3 max_double_error=8.74e-06 max_blas_difference=6.68e-06
+PASS m=29 n=513 k=257 pad=0 max_double_error=1.21e-05 max_blas_difference=9.54e-06
+PASS m=29 n=513 k=257 pad=3 max_double_error=1.76e-05 max_blas_difference=9.54e-06
+PASS m=17 n=512 k=65 pad=0 max_double_error=2.41e-06 max_blas_difference=1.91e-06
+PASS m=17 n=512 k=65 pad=3 max_double_error=3.02e-06 max_blas_difference=2.86e-06
+
+== regular_A_XW: sequential v21 median (compute only) = 20.360 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_A_XW 16 control: PASS: 2560000 values; max abs error 3.05e-05
+validation regular_A_XW 16 overlap: PASS: 2560000 values; max abs error 3.05e-05
+validation regular_A_XW 16 hw3: PASS: 2560000 values; max abs error 2.29e-05
+validation regular_A_XW 16 combined: PASS: 2560000 values; max abs error 2.29e-05
+   16 control        14.040    2.673    3.896    8.282    0.804    2.348     2.73   77.492
+      dense kernel max 3.874 ms; combined CSR+XW 6.571 ms
+   16 overlap        11.353    2.017    3.704    6.206    0.793    2.357     2.70   73.269
+      dense kernel max 3.703 ms; combined CSR+XW 3.763 ms
+   16 hw3            12.988    2.646    2.895    7.257    0.794    2.358     2.73   77.014
+      dense kernel max 2.874 ms; combined CSR+XW 5.568 ms
+   16 combined       10.626    2.015    2.812    5.553    0.798    2.360     2.71   70.747
+      dense kernel max 2.812 ms; combined CSR+XW 3.213 ms
+
+== clustered_A_XW: sequential v21 median (compute only) = 24.974 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation clustered_A_XW 16 control: PASS: 2560000 values; max abs error 0.0078
+validation clustered_A_XW 16 overlap: PASS: 2560000 values; max abs error 0.0078
+validation clustered_A_XW 16 hw3: PASS: 2560000 values; max abs error 0.0098
+validation clustered_A_XW 16 combined: PASS: 2560000 values; max abs error 0.0098
+   16 control        17.535    2.657    3.784    8.182    2.495    4.847     2.69   75.795
+      dense kernel max 3.758 ms; combined CSR+XW 6.413 ms
+   16 overlap        15.110    2.028    3.915    6.334    2.518    4.932     2.69   68.216
+      dense kernel max 3.915 ms; combined CSR+XW 3.971 ms
+   16 hw3            16.631    2.661    2.952    7.289    2.521    5.001     2.67   74.384
+      dense kernel max 2.932 ms; combined CSR+XW 5.596 ms
+   16 combined       14.389    2.019    2.895    5.583    2.497    5.008     2.71   77.191
+      dense kernel max 2.895 ms; combined CSR+XW 3.291 ms
+
+== regular_AX_W: sequential v21 median (compute only) = 21.006 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_AX_W 16 control: PASS: 5120000 values; max abs error 1.53e-05
+validation regular_AX_W 16 overlap: PASS: 5120000 values; max abs error 1.53e-05
+validation regular_AX_W 16 hw3: PASS: 5120000 values; max abs error 2.29e-05
+validation regular_AX_W 16 combined: PASS: 5120000 values; max abs error 2.29e-05
+   16 control        14.562    2.676    0.000    4.019    3.171    4.900     3.56   77.426
+      dense kernel max 2.479 ms; combined CSR+XW 2.676 ms
+   16 overlap        14.619    2.670    0.000    3.989    3.206    5.062     3.56   79.548
+      dense kernel max 2.498 ms; combined CSR+XW 2.670 ms
+   16 hw3            13.941    2.678    0.000    4.017    2.728    4.743     3.55   73.810
+      dense kernel max 1.995 ms; combined CSR+XW 2.678 ms
+   16 combined       13.848    2.645    0.000    3.993    2.638    4.759     3.56   75.877
+      dense kernel max 1.903 ms; combined CSR+XW 2.645 ms
+
+== clustered_AX_W: sequential v21 median (compute only) = 24.876 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation clustered_AX_W 16 control: PASS: 5120000 values; max abs error 0.000183
+validation clustered_AX_W 16 overlap: PASS: 5120000 values; max abs error 0.000183
+validation clustered_AX_W 16 hw3: PASS: 5120000 values; max abs error 0.0079
+validation clustered_AX_W 16 combined: PASS: 5120000 values; max abs error 0.0079
+   16 control        16.609    2.639    0.000    4.000    4.476    5.512     3.51   82.748
+      dense kernel max 2.928 ms; combined CSR+XW 2.639 ms
+   16 overlap        16.342    2.650    0.000    3.987    4.555    5.431     3.51   79.893
+      dense kernel max 2.866 ms; combined CSR+XW 2.650 ms
+   16 hw3            16.059    2.666    0.000    3.998    4.020    5.562     3.50   82.052
+      dense kernel max 2.453 ms; combined CSR+XW 2.666 ms
+   16 combined       16.046    2.635    0.000    3.974    4.116    5.707     3.53   79.798
+      dense kernel max 2.538 ms; combined CSR+XW 2.635 ms

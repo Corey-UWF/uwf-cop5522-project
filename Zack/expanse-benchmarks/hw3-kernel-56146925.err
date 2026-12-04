@@ -1,0 +1,11 @@
+
+Currently Loaded Modules:
+  1) cpu/0.17.3b        (c)   4) openmpi/4.1.1/ygduf2r
+  2) gcc/10.2.0/npcyll4       5) openblas/0.3.18/w4zdqc3
+  3) ucx/1.10.1/dnpjjuc       6) slurm/expanse/23.02.7
+
+  Where:
+   c:  built natively for AMD Rome
+
+ 
+

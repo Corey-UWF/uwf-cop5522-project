@@ -1,0 +1,20 @@
+MPICC ?= mpicc
+CC ?= gcc
+CFLAGS ?= -O3 -std=c11 -Wall -Wextra -pedantic -march=znver2
+CPPFLAGS ?=
+LDFLAGS ?=
+BLAS_DIR ?=
+BLAS_LIBS ?= -lopenblas -lm
+ifneq ($(strip $(BLAS_DIR)),)
+BLAS_FLAGS = -L$(BLAS_DIR) -Wl,-rpath,$(BLAS_DIR)
+endif
+.PHONY: all clean
+all: mpi-nodeshared-openblas mpi-nodeshared-hw3 test-matrix-rect
+mpi-nodeshared-openblas: mpi_nodeshared_hw3_kernel.c matrix_rect.h
+	$(MPICC) $(CPPFLAGS) $(CFLAGS) -DHW3_KERNEL=0 -o $@ $< $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+mpi-nodeshared-hw3: mpi_nodeshared_hw3_kernel.c matrix_rect.c matrix_rect.h
+	$(MPICC) $(CPPFLAGS) $(CFLAGS) -DHW3_KERNEL=1 -o $@ $(filter %.c,$^) $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+test-matrix-rect: test_matrix_rect.c matrix_rect.c matrix_rect.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) $(BLAS_FLAGS) $(BLAS_LIBS)
+clean:
+	rm -f mpi-nodeshared-openblas mpi-nodeshared-hw3 test-matrix-rect

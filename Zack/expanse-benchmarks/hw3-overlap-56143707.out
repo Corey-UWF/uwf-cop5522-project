@@ -1,0 +1,31 @@
+make: Entering directory '/home/zwhalen/Final_Project/expanse-build-hw3-overlap-56143707'
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -DHW3_OVERLAP=0 -o mpi-nodeshared-control mpi_nodeshared_hw3_overlap.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openmpi-4.1.1-ygduf2ryo2scwdtpl4wftbmlz2xubbrv/bin/mpicc  -O3 -std=c11 -Wall -Wextra -pedantic -DHW3_OVERLAP=1 -o mpi-nodeshared-overlap mpi_nodeshared_hw3_overlap.c  -L/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -Wl,-rpath,/cm/shared/apps/spack/0.17.3/cpu/b/opt/spack/linux-rocky8-zen2/gcc-10.2.0/openblas-0.3.18-w4zdqc3uwx4fljqg2sln4bt5prmamvbx/lib -lopenblas -lm
+make: Leaving directory '/home/zwhalen/Final_Project/expanse-build-hw3-overlap-56143707'
+
+== regular_A_XW: sequential v21 median (compute only) = 20.457 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_A_XW 16 control: PASS: 2560000 values; max abs error 3.05e-05
+validation regular_A_XW 16 overlap: PASS: 2560000 values; max abs error 3.05e-05
+   16 control        29.847   12.811    4.578   13.880    0.781    9.078     2.66   86.701
+      combined CSR+XW 15.509 ms
+   16 overlap        26.086    2.321    4.716   21.190    0.668   16.253     2.61   82.412
+      combined CSR+XW 4.802 ms
+
+== clustered_A_XW: sequential v21 median (compute only) = 24.384 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation clustered_A_XW 16 control: PASS: 2560000 values; max abs error 0.0058
+validation clustered_A_XW 16 overlap: PASS: 2560000 values; max abs error 0.0058
+   16 control        32.587   12.798    4.582   13.769    2.293   10.516     2.62   86.896
+      combined CSR+XW 15.395 ms
+   16 overlap        29.008    2.361    4.795   21.220    2.315   17.480     2.61   86.469
+      combined CSR+XW 4.966 ms
+
+== regular_AX_W: sequential v21 median (compute only) = 21.042 ms
+ranks variant       elapsed  distrib   rootXW    bcast  compute   gather  wall(s) incl(ms)
+validation regular_AX_W 16 control: PASS: 5120000 values; max abs error 1.53e-05
+validation regular_AX_W 16 overlap: PASS: 5120000 values; max abs error 1.53e-05
+   16 control        29.086   12.568    0.000    9.951    2.121   11.566     3.52   86.008
+      combined CSR+XW 12.568 ms
+   16 overlap        28.685   12.365    0.000    9.931    1.991   11.555     3.51   85.361
+      combined CSR+XW 12.365 ms
