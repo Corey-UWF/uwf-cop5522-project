@@ -1,199 +1,57 @@
-# MPI Performance Benchmark
+# MPI Benchmark: Correctness and Strong Scaling
 
-## Purpose
+## Question and method
 
-This benchmark evaluates the correctness and scalability of the MPI implementation of the sparse-dense matrix computation:
+How does Zack's baseline, row-partitioned MPI implementation of $Y=AXW$ scale when rank count increases on fixed-size regular and synthetically irregular CSR inputs? The benchmark compiles the MPI source copy at `Zack/mpi_baseline.c`, generates deterministic input (seed 5522), and checks each output against Rolando's portable sequential v15. The v15 executable is **only a numerical reference**; MPI speedup uses the one-rank MPI median. The benchmark records source and input hashes to identify the measured copies.
 
-```math
-Y = AXW
-```
+For each input and allocation,
 
-The experiments measure execution time, speedup, parallel efficiency, correctness, and the effect of increasing the number of MPI ranks.
+$$
+S_p=\frac{T_1}{T_p}, \qquad E_p=\frac{S_p}{p},
+$$
 
-Speedup is calculated as:
+where $T_1$ is the one-rank MPI median, $T_p$ is the $p$-rank MPI median, and efficiency $E_p$ is expressed as a percentage in the tables. Matrix size is held fixed **within** each rank sweep: these are strong-scaling experiments, not weak-scaling results or speedups versus sequential v21.
 
-```math
-S_p = \frac{T_1}{T_p}
-```
+The Expanse jobs used GCC 10.2.0, Open MPI 4.1.1, `-O3`, and single-threaded BLAS settings. The MPI timer is the maximum elapsed rank time and includes distribution, computation, and gathering. File input parsing, writing the output file, and full batch-job startup are excluded. Numerical comparison used absolute and relative tolerances of $10^{-4}$. The early pilot used one warm-up and five measured runs per configuration; the later 160k and 200k jobs used one warm-up and ten measured runs. Tables report medians.
 
-Parallel efficiency is calculated as:
+## Primary result: 200,000 rows, two-node allocation
 
-```math
-E_p = \frac{S_p}{p}
-```
+Both inputs had $N=200{,}000$, $F=128$, $H=64$, and $\operatorname{nnz}(A)=3{,}200{,}000$. Regular rows had 16 nonzeros each. The irregular input had uneven row lengths, including 4,000 empty rows, but the same total nonzeros. The job tested 1, 2, 4, and 8 ranks in a two-node allocation. The successful larger two-node jobs used `srun --mpi=pmix` after `mpirun` daemon failures in earlier attempts. Input and source hashes matched those in the separate 200k one-node MPI experiment.
 
-where `T1` is the one-rank execution time and `Tp` is the execution time using `p` MPI ranks.
+| Input | Ranks | Median time (ms) | Speedup $S_p$ | Efficiency $E_p$ | Effective GFLOP/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Regular | 1 | 618.462 | 1.000× | 100.0% | 6.62 |
+| Regular | 2 | 348.671 | 1.774× | 88.7% | 11.75 |
+| Regular | 4 | 254.170 | 2.433× | 60.8% | 16.12 |
+| Regular | 8 | 181.667 | 3.404× | 42.6% | 22.55 |
+| Irregular | 1 | 600.327 | 1.000× | 100.0% | 6.82 |
+| Irregular | 2 | 341.782 | 1.756× | 87.8% | 11.98 |
+| Irregular | 4 | 251.358 | 2.388× | 59.7% | 16.30 |
+| Irregular | 8 | 180.229 | 3.331× | 41.6% | 22.73 |
 
-## Experimental Environment
+All eight rank/input configurations passed correctness checks. The eight-rank interquartile ranges were 180.203–185.121 ms regular and 178.845–181.395 ms irregular. Effective GFLOP/s estimates nominal arithmetic work divided by the measured MPI interval; it does not measure processor instructions or isolate sparse multiplication. Increasing ranks through eight reduced total time but lowered efficiency. The experiment did not separately measure communication, load imbalance, or synchronization costs, so it cannot establish which caused the efficiency decline.
 
-The experiments ran on the SDSC Expanse system through SLURM compute-node allocations.
+## Supporting large-input runs
 
-Software configuration:
+The $N=160{,}000$ two-node experiment used $F=128$, $H=64$, and $\operatorname{nnz}(A)=2{,}560{,}000$. It also improved through eight ranks:
 
-- GCC 10.2.0
-- Open MPI 4.1.1
-- UCX 1.10.1
-- SLURM 23.02.7
-- Compiler optimization: `-O3`
-- Random seed: 5522
-- One warm-up execution
-- Five measured executions per configuration
-- Median time reported
+| Input | 1 rank (ms) | 2 ranks (ms) | 4 ranks (ms) | 8 ranks (ms) | 8-rank speedup | 8-rank efficiency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Regular | 499.097 | 281.772 | 203.875 | 146.947 | 3.396× | 42.5% |
+| Irregular | 488.580 | 279.644 | 202.700 | 151.780 | 3.219× | 40.2% |
 
-The benchmark compared each MPI result with the sequential reference using:
+All eight configurations passed correctness. This is supporting evidence for the **within-allocation rank trend**, not another series in the 200k strong-scaling plot. The separate $N=200{,}000$ one-node shared-allocation job also passed all six correctness configurations, but its individual times varied widely. One-node regular medians for 1, 2, and 4 ranks were 1,187.845, 1,011.404, and 828.364 ms; irregular medians were 1,057.912, 1,013.702, and 874.474 ms. These came from a different node and allocation and are not the one-rank baseline for the two-node table.
 
-- Absolute tolerance: `0.0001`
-- Relative tolerance: `0.0001`
+## Earlier pilot and interpretation
 
-## One-Node Experiment
+The committed pilot JSONs used $N=4{,}000$ on one node and $N=20{,}000$ in a two-node allocation, with $F=128$, $H=64$, and 16 nonzeros per row on average. All 14 rank/input configurations passed correctness. Two ranks were fastest at 4k (8.246 ms regular; 8.408 ms irregular). Four ranks were fastest at 20k (25.239 and 25.220 ms); eight ranks increased time to 30.166 and 30.484 ms. Unlike those short pilot runs, eight ranks continued reducing time at 160k and 200k. The observed scaling limit therefore depended on input size and allocation; the pilot did not predict the larger-input trend.
 
-Expanse job `56167652` tested 1, 2, and 4 MPI ranks on one compute node.
+These runs measure **baseline MPI rank scaling**, not Zack's later optimized node-shared MPI executable. In a separate $N=40{,}000$ clustered-input partitioning experiment at 16 ranks, Zack found that nonzero balancing reduced rank-local compute from 10.54 to 6.11 ms, while total MPI elapsed changed from 81.02 to 77.99 ms. The input, implementation, and timing context differ, so that experiment should not be joined to this rank-scaling series.
 
-Input configuration:
+## Reproduction and reporting
 
-| Parameter | Value |
-|---|---:|
-| N | 4,000 |
-| F | 128 |
-| H | 64 |
-| Nonzeros | 64,000 |
-| Regular degree | 16 |
-| Irregular median degree | 5 |
-| Irregular maximum degree | 4,000 |
-| Irregular empty rows | 80 |
+The committed pilot data are [`mpi-one-node-56167652.json`](results/mpi-one-node-56167652.json) and [`mpi-two-node-56168145.json`](results/mpi-two-node-56168145.json). The committed `expanse-mpi-one-node.sbatch` and `expanse-mpi-two-node.sbatch` reproduce **those small-input jobs**, not the large runs summarized here. The 160k/200k raw JSON and larger-input batch scripts still need to be added to this branch. Job records and launch troubleshooting are in [`LOG.txt`](LOG.txt).
 
-### One-Node Results
+For graphs, show MPI median time and speedup against rank count, with regular and irregular as separate series. Keep 160k and 200k in separate panels or figures. Label the baseline as the one-rank MPI median **from the same input and allocation**; $S_p=p$ is the ideal reference. A direct Project 1–4 ranking requires final frozen executables on common inputs with compatible timing boundaries.
 
-| Workload | Ranks | Median time | Speedup | Efficiency |
-|---|---:|---:|---:|---:|
-| Regular | 1 | 10.624 ms | 1.000x | 100.0% |
-| Regular | 2 | 8.246 ms | 1.288x | 64.4% |
-| Regular | 4 | 8.936 ms | 1.189x | 29.7% |
-| Irregular | 1 | 10.033 ms | 1.000x | 100.0% |
-| Irregular | 2 | 8.408 ms | 1.193x | 59.7% |
-| Irregular | 4 | 8.573 ms | 1.170x | 29.3% |
-
-Two ranks produced the lowest median time for both workloads. Four ranks were slightly slower than two ranks. Additional MPI overhead is a plausible explanation, but the experiment did not isolate its components.
-
-All six configurations passed correctness checking with zero failures and zero maximum absolute error.
-
-## Two-Node Experiment
-
-Expanse job `56168145` tested 1, 2, 4, and 8 MPI ranks using a two-node allocation.
-
-SLURM assigned ranks as follows:
-
-```text
-4 ranks on exp-3-37
-4 ranks on exp-3-38
-```
-
-The eight-rank configuration therefore crossed the network between two compute nodes.
-
-Input configuration:
-
-| Parameter | Value |
-|---|---:|
-| N | 20,000 |
-| F | 128 |
-| H | 64 |
-| Nonzeros | 320,000 |
-| Regular degree | 16 |
-| Irregular median degree | 4 |
-| Irregular 90th-percentile degree | 19 |
-| Irregular 99th-percentile degree | 162 |
-| Irregular maximum degree | 19,613 |
-| Irregular empty rows | 400 |
-
-### Two-Node Results
-
-| Workload | Ranks | Median time | Speedup | Efficiency |
-|---|---:|---:|---:|---:|
-| Regular | 1 | 38.729 ms | 1.000x | 100.0% |
-| Regular | 2 | 30.189 ms | 1.283x | 64.1% |
-| Regular | 4 | 25.239 ms | 1.534x | 38.4% |
-| Regular | 8 | 30.166 ms | 1.284x | 16.0% |
-| Irregular | 1 | 38.805 ms | 1.000x | 100.0% |
-| Irregular | 2 | 31.123 ms | 1.247x | 62.3% |
-| Irregular | 4 | 25.220 ms | 1.539x | 38.5% |
-| Irregular | 8 | 30.484 ms | 1.273x | 15.9% |
-
-Four ranks produced the best performance:
-
-- Regular speedup: `1.534x`
-- Irregular speedup: `1.539x`
-- Regular median time: `25.239 ms`
-- Irregular median time: `25.220 ms`
-
-Increasing from four to eight ranks increased runtime by approximately 20%. Parallel efficiency also decreased from approximately 38% at four ranks to 16% at eight ranks.
-
-The eight-rank configuration crossed two nodes and ran slower than four ranks. Inter-node communication and synchronization likely contributed, but their individual costs were not measured in this benchmark.
-
-All eight configurations passed correctness checking with zero failures and zero maximum absolute error.
-
-## Partitioning Analysis
-
-The new Expanse experiments measure MPI rank scaling. They do not independently compare equal-row and nonzero-balanced partitioning.
-
-Zack's committed MPI measurements provide the partitioning comparison:
-
-| Partitioning method | Local computation | Total elapsed time |
-|---|---:|---:|
-| Equal rows | 10.54 ms | 81.02 ms |
-| Balanced nonzeros | 6.11 ms | 77.99 ms |
-
-Balancing partitions by nonzeros reduced local sparse computation by approximately 42%. Total elapsed time improved by only approximately 3.7% because CSR distribution required approximately 46–47 ms.
-
-The partitioning result demonstrates that balancing sparse work can reduce local computation, but communication and data-distribution costs may still dominate overall MPI performance.
-
-## Correctness
-
-Every measured configuration passed comparison with the sequential reference:
-
-- One-node configurations: 6 of 6 passed
-- Two-node configurations: 8 of 8 passed
-- Maximum absolute error: `0.0`
-- Total correctness failures: `0`
-
-## Limitations
-
-The one-node and two-node experiments used different input sizes. Their absolute execution times should not be compared directly. Scaling should be evaluated within each experiment.
-
-The irregular input is a deterministic synthetic distribution designed to create uneven sparse-row work. It is not a sampled real-world power-law graph.
-
-The MPI and OpenMP experiments also used different execution methods and timing configurations. Their absolute runtimes should not be treated as a direct implementation comparison.
-
-Hardware counters were not collected, so memory bandwidth, cache behavior, and network traffic were not measured directly.
-
-## Conclusions
-
-The MPI implementation produced correct results at every tested rank count.
-
-For the smaller one-node workload, two ranks produced the best performance. For the larger experiment, four ranks produced approximately `1.54x` speedup.
-
-Eight ranks crossed two nodes but performed worse than four ranks, and parallel efficiency fell to approximately 16%. Communication and synchronization are plausible contributors to the slowdown, alongside other unmeasured costs.
-
-The experiments show that additional MPI ranks do not guarantee better performance. Useful scaling depends on having enough computation per rank to offset communication, synchronization, distribution, and process-management costs.
-
-## Reproduction
-
-One-node experiment:
-
-```bash
-sbatch Kieren/expanse-mpi-one-node.sbatch
-```
-
-Two-node experiment:
-
-```bash
-sbatch Kieren/expanse-mpi-two-node.sbatch
-```
-
-Raw results:
-
-```text
-Kieren/results/mpi-one-node-56167652.json
-Kieren/results/mpi-two-node-56168145.json
-```
-
-To regenerate the figures from the committed JSON files, install Matplotlib and run `python3 Kieren/plot_mpi_results.py` from the repository root. The plots are saved in `Kieren/graphs/`.
+The irregular inputs are synthetic rather than sampled power-law graphs. No hardware counters or isolated network-cost measurements were collected. Cache, NUMA, memory bandwidth, and communication explanations require more evidence.

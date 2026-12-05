@@ -1,57 +1,57 @@
-# Performance Benchmarking and Experimental Analysis
+# Benchmarking and Performance Analysis
 
-**Primary contribution: Kieren Gregory.** This work measures sequential v21, an OpenMP sparse-row prototype, and MPI rank scaling on Expanse. It also analyzes the team's separate MPI partitioning experiments. The computation is $Y=AXW$, with $A$ stored in compressed sparse row (CSR) format. Uneven nonzeros per row can change the work assigned to threads and MPI ranks.
+**Contribution: Kieren Gregory.** This directory contains benchmark drivers, Expanse batch scripts, correctness checks, and analysis for $Y=AXW$, where $A$ is a compressed sparse row (CSR) matrix. The experiments evaluate sequential performance, OpenMP schedules, and MPI rank scaling on regular and deliberately skewed synthetic matrices. The skewed inputs are not sampled real-world power-law graphs.
 
-## Benchmark Methodology
+## Performance engineering method
 
+I first established numerical correctness, then varied thread count, schedule, or MPI rank count while holding the input fixed. I repeated measurements, inspected stage times and run-to-run variation, and revised conclusions when larger inputs changed the scaling behavior. The initial $N=12{,}000$ OpenMP and $N=4{,}000$/$20{,}000$ MPI experiments established correctness and exposed short-run limitations. Following feedback that millisecond-scale tests were too small, I repeated the work at $N=160{,}000$ and $N=200{,}000$.
 
-The matched sequential and OpenMP experiment used a regular CSR matrix and a synthetically skewed CSR matrix. Both had $N=12{,}000$ rows and columns, $\mathrm{nnz}(A)=192{,}000$, $X$ of size $12{,}000\times128$, and $W$ of size $128\times64$. Regular rows had 16 nonzeros each. The skewed input had 240 empty rows, median row degree 4, and a maximum row degree of 12,000. Both inputs used the same dense matrices and deterministic seed 5522. The skewed input probes row imbalance; it is synthetic rather than a sampled real-world power-law graph.
+The larger inputs used $F=128$, $H=64$, seed 5522, and 16 nonzeros per row on average: $2{,}560{,}000$ and $3{,}200{,}000$ nonzeros, respectively. Regular rows had 16 nonzeros each; the synthetic irregular matrices had uneven row lengths but matched the regular matrices in dimensions and total nonzeros. The larger jobs used one warm-up and ten measured runs per configuration and reported medians. OpenMP used 1, 2, and 4 threads with static, dynamic, and guided schedules. MPI used 1/2/4 ranks on one node or 1/2/4/8 ranks in a two-node allocation. GCC 10.2.0 and `-O3` were used; the MPI environment used Open MPI 4.1.1, and the sequential/OpenMP jobs used single-threaded OpenBLAS. The successful larger two-node MPI runs launched via `srun --mpi=pmix`.
 
-The Expanse shared-partition job used one task and four allocated CPU cores, GCC 10.2.0, OpenBLAS 0.3.18 restricted to one thread, and the same `-O3` optimization level for sequential v21 and OpenMP. OpenMP threads were bound to cores. Static, dynamic, and guided scheduling were each measured with 1, 2, and 4 OpenMP threads. Every configuration had one warm-up and five measured runs; reported times are medians. All 18 OpenMP correctness configurations passed comparison against sequential v21 using `abs(actual - reference) <= 1e-4 + 1e-4*abs(reference)`.
-
-The C programs time **computation only**, excluding text input and output. The matched run (Slurm job `56136397`, node `exp-5-28`) measured sequential v21 after the OpenMP configurations in the same allocation. Speedup relative to sequential v21 and efficiency are
+The C sequential/OpenMP timings cover computation and exclude text input and output. MPI timing reports maximum rank elapsed time and includes matrix distribution, computation, and gathering, but excludes file parsing and output-file writing. MPI strong-scaling speedup and efficiency are computed **within a single fixed-size allocation**:
 
 $$
-S_p=\frac{T_{\mathrm{seq}}}{T_p}, \qquad E_p=\frac{S_p}{p}.
+S_p=\frac{T_1}{T_p}, \qquad E_p=\frac{S_p}{p}.
 $$
 
-The OpenMP benchmark JSON also reports scaling relative to its own one-thread OpenMP time. That is a **different baseline** and should be labeled separately.
+Here $T_1$ is the one-rank MPI median for the same input and allocation. OpenMP speedup versus sequential v21 uses $T_{\mathrm{seq}}/T_p$, a different baseline. Results from different input sizes, allocations, or timing boundaries must not be combined into one speedup calculation. Parallel outputs were compared with sequential references using absolute and relative tolerances of $10^{-4}$.
 
-## Sequential and OpenMP Results
+## Larger-input sequential and OpenMP results
 
-| Input | Schedule | Sequential v21 median | Four-thread OpenMP median | Speedup vs. sequential | Efficiency |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Regular | Static | 10.479 ms | 8.665 ms | 1.209× | 30.2% |
-| Regular | Dynamic | 10.479 ms | 8.851 ms | 1.184× | 29.6% |
-| Regular | Guided | 10.479 ms | **8.508 ms** | **1.232×** | 30.8% |
-| Skewed | Static | 10.322 ms | 8.812 ms | 1.171× | 29.3% |
-| Skewed | Dynamic | 10.322 ms | 8.842 ms | 1.167× | 29.2% |
-| Skewed | Guided | 10.322 ms | **8.497 ms** | **1.215×** | 30.4% |
+| Input | Sequential v21 median | Guided, 4 threads | Speedup vs sequential v21 | Correctness |
+| --- | ---: | ---: | ---: | --- |
+| $N=160{,}000$, regular | 221.334 ms | 114.823 ms | 1.928× | Passed |
+| $N=160{,}000$, irregular | 213.530 ms | 113.509 ms | 1.881× | Passed |
+| $N=200{,}000$, regular | 470.970 ms | 194.064 ms | 2.427× | Passed |
+| $N=200{,}000$, irregular | 464.344 ms | 243.007 ms | 1.911× | Passed |
 
-The sparse stage improved as threads were added, but dense multiplication remained serial. For the skewed input with guided scheduling, median sparse-stage time fell from 4.345 ms at one thread to 2.108 ms at four threads; dense-stage time stayed near 6.4 ms. This limits total speedup even when sparse-row work is divided among threads. Guided had the lowest four-thread total median in the matched job. In the earlier Expanse job `56135668`, dynamic had the lowest four-thread median for the skewed input. The schedule differences are small and vary between jobs, so these results do not establish a consistently best schedule.
+All 18 input/schedule/thread configurations passed correctness at each size. The 200k sequential and OpenMP run times varied substantially between repetitions; their median speedups describe these allocations and are not precise estimates of performance on other allocations. In the earlier $N=12{,}000$ experiments, the OpenMP sparse stage improved with more threads, while the serial dense stage limited total speedup. The fastest schedule changed between the two small-input jobs, so those runs did not establish a consistently best schedule.
 
-The full [OpenMP raw data](results/openmp-56136397.json) contains per-run times, stage times, input and source checksums, machine details, and correctness checks. The [matched comparison](results/comparison-56136397.json) contains five sequential measurements per input and speedups computed against sequential v21. The [earlier independent OpenMP run](results/openmp-56135668.json) documents variation between allocations. The first attempted job `56135607` failed while compiling an incompletely copied v21 source; no timings from that job were used.
+## Larger-input baseline MPI results
 
-## Independent MPI Scaling on Expanse
+The following results are from the **$N=200{,}000$ two-node allocation**, holding the input fixed as ranks increase. Effective GFLOP/s is a nominal arithmetic-work estimate divided by the measured MPI interval, not a hardware-counter measurement.
 
-My [one-node MPI job](results/mpi-one-node-56167652.json) used $N=4{,}000$ and 64,000 nonzeros. Two ranks had the lowest median runtime for regular (8.246 ms, 1.288× relative to one rank) and synthetic irregular input (8.408 ms, 1.193×). My [two-node allocation](results/mpi-two-node-56168145.json) used $N=20{,}000$ and 320,000 nonzeros. Four ranks performed best: 25.239 ms and 1.534× for regular input, 25.220 ms and 1.539× for irregular input. Eight ranks were placed four per node and slowed to about 30 ms, with approximately 16% efficiency. All 14 MPI rank/workload configurations passed correctness against portable sequential v15. MPI speedups use the one-rank MPI median, not v15 time. The jobs used different input sizes, so compare scaling within each job rather than absolute runtimes across jobs. See [MPI methodology and analysis](MPI-BENCHMARK.md) and the [plotting script](plot_mpi_results.py).
+| Input | Ranks | Median MPI time | Speedup vs 1 rank | Efficiency | Effective GFLOP/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Regular | 1 | 618.462 ms | 1.000× | 100.0% | 6.62 |
+| Regular | 2 | 348.671 ms | 1.774× | 88.7% | 11.75 |
+| Regular | 4 | 254.170 ms | 2.433× | 60.8% | 16.12 |
+| Regular | 8 | 181.667 ms | 3.404× | 42.6% | 22.55 |
+| Irregular | 1 | 600.327 ms | 1.000× | 100.0% | 6.82 |
+| Irregular | 2 | 341.782 ms | 1.756× | 87.8% | 11.98 |
+| Irregular | 4 | 251.358 ms | 2.388× | 59.7% | 16.30 |
+| Irregular | 8 | 180.229 ms | 3.331× | 41.6% | 22.73 |
 
-## MPI Partitioning Analysis (Team Measurements)
+All eight rank/input configurations passed correctness. Eight ranks reduced total MPI time for both patterns, although efficiency fell with rank count. At eight ranks the interquartile ranges were 180.203–185.121 ms (regular) and 178.845–181.395 ms (irregular). The separate $N=160{,}000$ two-node experiment showed 3.396× regular and 3.219× irregular speedup at eight ranks, each against its own one-rank MPI run. Neither job isolated network, synchronization, or rank-imbalance costs, so the efficiency loss cannot be assigned to a measured cause. See [MPI benchmark details](MPI-BENCHMARK.md).
 
-Zack's MPI measurements used **different, larger inputs** (for the cases below, $N=40{,}000$) and must not be ranked directly against the 12,000-row OpenMP times. For the strongly clustered input at 16 ranks on two nodes, nonzero-balanced partitioning reduced median rank-local computation from approximately 10.54 ms (equal-row partitioning) to 6.11 ms. Median MPI elapsed time improved only from 81.02 to 77.99 ms, while CSR distribution took roughly 46–47 ms. Balancing nonzeros helped local computation, but communication limited the total benefit. These are medians from [Zack's two-node MPI results](https://github.com/Corey-UWF/uwf-cop5522-project/blob/zack/mpi-parallelization/Zack/expanse-benchmarks/mpi-multinode-2nodes-56009407.csv), not a separate MPI run by Kieren.
+## Place within the four project approaches
 
-In [Zack's single-node large-input experiment](https://github.com/Corey-UWF/uwf-cop5522-project/blob/zack/mpi-parallelization/Zack/expanse-benchmarks/mpi-large-single-55961832.csv), the original equal-row adaptive MPI implementation on the regular input took a median 25.91 ms at one rank, 24.21 ms at two ranks, and 38.94 ms at 16 ranks. Adding ranks beyond two increased MPI elapsed time in that experiment. Later node-shared MPI variants changed where setup and communication appear in the timers; their MPI elapsed, setup-inclusive, and full wall times must be labeled separately when interpreting improvements.
+The team's progress report proposes four final runnable approaches: basic sequential (Project 1), optimized sequential (Project 2), basic parallel (Project 3), and optimized parallel (Project 4). These experiments measure optimized sequential v21, an additional OpenMP prototype, and Zack's baseline MPI implementation. Zack's later node-shared MPI implementation is distinct optimized parallel work with separate results. **The measurements above are not a matched four-program comparison.** Such a comparison requires the frozen final executables, one saved input, verified output, stated thread/rank counts, and compatible timing boundaries. The team must also decide whether OpenMP is an additional study or one of its four final programs.
 
-These experiments support conclusions about serial dense work, row imbalance, and measured MPI communication costs. They do not establish cache misses, NUMA effects, or memory bandwidth as primary causes without separate measurements.
+Zack's separate $N=40{,}000$ clustered-input partitioning experiment at 16 ranks reduced rank-local computation from 10.54 to 6.11 ms when balancing nonzeros, but MPI elapsed time improved from only 81.02 to 77.99 ms; CSR distribution took roughly 46–47 ms. This is a separate implementation and input, so those numbers do not belong on the 200k baseline MPI scaling plot.
 
-## Reproducing the OpenMP Experiment on Expanse
+## Reproducibility and limits
 
-From the repository root, with `Kieren/` and `Roly/src/project1_fileio_blas_adaptive_v21.c` present, submit:
+Earlier raw JSON results are committed in [`results/`](results/). The larger runs, their successful job records, and the diagnosis of failed compilation or MPI launches are documented in [`LOG.txt`](LOG.txt). **The 160k/200k raw JSON and larger-input batch scripts have not yet been committed to this branch.** The existing batch scripts default to smaller inputs, so upload the larger artifacts before describing the new experiments as reproducible from this repository. Failed runs were excluded from the performance data.
 
-```sh
-sbatch Kieren/expanse-comparison.sbatch
-```
-
-The script requests the course allocation `fsu125`, loads its recorded Expanse compiler and OpenBLAS modules, generates deterministic regular and skewed inputs, compiles sequential v21 and the OpenMP prototype, checks correctness, and saves `Kieren/results/openmp-JOBID.json` and `Kieren/results/comparison-JOBID.json`. The Slurm log is `Kieren/openmp-JOBID.out`. The helper `benchmark_mpi.py` supplies input generation and output comparison and supports Expanse's default Python 3.6. These Expanse-specific modules and allocation must be adjusted on another system.
-
-For a direct sequential/OpenMP/MPI runtime ranking, all three implementations would need the same input files, hardware, and timing boundaries. The separate MPI results here are used to analyze MPI scalability and bottlenecks, not as a same-workload race against the OpenMP prototype.
+The synthetic irregular patterns do not establish behavior on sampled real-world graphs. No hardware counters or isolated network measurements were collected; cache misses, NUMA, bandwidth, and network effects are hypotheses rather than measured explanations. The 200k one-node shared-allocation MPI and sequential/OpenMP timings also had considerable spread, so the two-node MPI experiment provides the clearest large-input MPI scaling evidence here.
