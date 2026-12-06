@@ -1,0 +1,145 @@
+{
+  "job_id": "56136397",
+  "input": {
+    "N": 12000,
+    "F": 128,
+    "H": 64,
+    "nnz": 192000,
+    "seed": 5522,
+    "regular_degree": 16,
+    "irregular_zero_rows": 240,
+    "irregular_median_degree": 4.0,
+    "irregular_p90_degree": 20,
+    "irregular_p99_degree": 167,
+    "irregular_max_degree": 12000
+  },
+  "input_sha256": {
+    "regular-A.csr": "b96092238b91a7401516bf52fef3b5f71da3f3a82bd7116460eee8a52a6ae75a",
+    "X.dense": "b10619fb031d94287155e8fe695033de884d5bb489923d91b4075d14b08a733b",
+    "W.dense": "349e5bd00bb02994ac10c9ac7ee716fd2a55b50ba04aee08a97559ae970891a5",
+    "irregular-A.csr": "a7aca3b13517486caf4ce6310f82cbcc209cbbf7698a78303ca99997c9cb31e5"
+  },
+  "machine": {
+    "hostname": "exp-5-28",
+    "platform": "Linux-4.18.0-513.24.1.el8_9.x86_64-x86_64-with-centos-8.9-Green_Obsidian",
+    "compiler": "gcc (Spack GCC) 10.2.0",
+    "scheduler_job_id": "56136397",
+    "scheduler_node_list": "exp-5-28"
+  },
+  "sequential": {
+    "regular": {
+      "warmups": 1,
+      "measured_runs_ms": [
+        10.494,
+        10.4787,
+        10.3973,
+        10.9184,
+        10.3828
+      ],
+      "median_ms": 10.4787,
+      "correctness_failures": 0
+    },
+    "irregular": {
+      "warmups": 1,
+      "measured_runs_ms": [
+        10.1056,
+        10.459700000000002,
+        10.3001,
+        10.729299999999999,
+        10.322
+      ],
+      "median_ms": 10.322,
+      "correctness_failures": 0
+    }
+  },
+  "speedup_vs_sequential": {
+    "regular": {
+      "static": {
+        "1": {
+          "speedup": 0.952626411389298,
+          "efficiency": 0.952626411389298
+        },
+        "2": {
+          "speedup": 1.1266183708883541,
+          "efficiency": 0.5633091854441771
+        },
+        "4": {
+          "speedup": 1.209381719220129,
+          "efficiency": 0.30234542980503226
+        }
+      },
+      "dynamic": {
+        "1": {
+          "speedup": 0.9678930013023842,
+          "efficiency": 0.9678930013023842
+        },
+        "2": {
+          "speedup": 1.1279511476281563,
+          "efficiency": 0.5639755738140781
+        },
+        "4": {
+          "speedup": 1.1839375779597594,
+          "efficiency": 0.29598439448993985
+        }
+      },
+      "guided": {
+        "1": {
+          "speedup": 0.9690655865053823,
+          "efficiency": 0.9690655865053823
+        },
+        "2": {
+          "speedup": 1.1376437430516955,
+          "efficiency": 0.5688218715258477
+        },
+        "4": {
+          "speedup": 1.2316290550070523,
+          "efficiency": 0.3079072637517631
+        }
+      }
+    },
+    "irregular": {
+      "static": {
+        "1": {
+          "speedup": 0.9765373699148533,
+          "efficiency": 0.9765373699148533
+        },
+        "2": {
+          "speedup": 1.1239417449299034,
+          "efficiency": 0.5619708724649517
+        },
+        "4": {
+          "speedup": 1.1713160340478264,
+          "efficiency": 0.2928290085119566
+        }
+      },
+      "dynamic": {
+        "1": {
+          "speedup": 0.9537537537537538,
+          "efficiency": 0.9537537537537538
+        },
+        "2": {
+          "speedup": 1.0989595976372688,
+          "efficiency": 0.5494797988186344
+        },
+        "4": {
+          "speedup": 1.167367102007211,
+          "efficiency": 0.29184177550180274
+        }
+      },
+      "guided": {
+        "1": {
+          "speedup": 0.9618592342027527,
+          "efficiency": 0.9618592342027527
+        },
+        "2": {
+          "speedup": 1.1028307984892436,
+          "efficiency": 0.5514153992446218
+        },
+        "4": {
+          "speedup": 1.214827438481854,
+          "efficiency": 0.3037068596204635
+        }
+      }
+    }
+  }
+}

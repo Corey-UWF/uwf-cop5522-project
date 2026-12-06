@@ -1,0 +1,380 @@
+{
+  "input": {
+    "N": 4000,
+    "F": 128,
+    "H": 64,
+    "nnz": 64000,
+    "seed": 5522,
+    "regular_degree": 16,
+    "irregular_zero_rows": 80,
+    "irregular_median_degree": 5.0,
+    "irregular_p90_degree": 21,
+    "irregular_p99_degree": 180,
+    "irregular_max_degree": 4000
+  },
+  "input_sha256": {
+    "regular-A.csr": "c35536648d8c8c703f7a9194b44aa0197ba13f31d913712ce9be338d7ff16b4a",
+    "X.dense": "ada695a169178aa9edc438ed68060426b062f2393bbd6caf5b2533b1b896c8a6",
+    "W.dense": "26fbceb587cdd034270b45974a0b79824f5b7a61250ea60da42800bd516f5d86",
+    "irregular-A.csr": "36858b28a3d9b3667aa920767f57ccb5eb57becdd9ff214a693560d56c8fe83d"
+  },
+  "source_sha256": {
+    "v15": "a917e22cce0ae405ebfcad35a4fd1edd8e51337ad7e71222aad54a770c9bd536",
+    "mpi": "ec304da5425d7694c1dfae32e541e99a3ddc3f88b78c77e4b966b5de61d9d98a"
+  },
+  "machine": {
+    "hostname": "exp-7-22",
+    "platform": "Linux-4.18.0-513.24.1.el8_9.x86_64-x86_64-with-centos-8.9-Green_Obsidian",
+    "compiler": "gcc (Spack GCC) 10.2.0",
+    "mpi_compiler": "gcc (Spack GCC) 10.2.0",
+    "scheduler_job_id": "56167652",
+    "scheduler_node_list": "exp-7-22"
+  },
+  "protocol": {
+    "runs": 5,
+    "warmups": 1,
+    "launcher": "mpirun",
+    "srun_mpi": null,
+    "ranks": [
+      1,
+      2,
+      4
+    ],
+    "timer": "maximum rank elapsed; distribution, computation and gather; file I/O excluded",
+    "speedup_baseline": "one-rank MPI median"
+  },
+  "correctness": {
+    "regular_1_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_2_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "regular_4_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_1_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_2_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "irregular_4_ranks": {
+      "elements": 256000,
+      "failures": 0,
+      "max_absolute_error": 0.0,
+      "atol": 0.0001,
+      "rtol": 0.0001
+    }
+  },
+  "raw_runs": [
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.010813
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.009128
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.008937
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008494
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008754
+    },
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.011062
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.009161
+    },
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.010624
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.008246
+    },
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.010151
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.016545
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.008692
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.007966
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008936
+    },
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010171
+    },
+    {
+      "workload": "regular",
+      "ranks": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.009253
+    },
+    {
+      "workload": "regular",
+      "ranks": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010838
+    },
+    {
+      "workload": "regular",
+      "ranks": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008048
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.010977
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.009388
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 0,
+      "warmup": true,
+      "seconds": 0.009212
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008538
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.008443
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 1,
+      "warmup": false,
+      "seconds": 0.010563
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.008767
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.009488
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 2,
+      "warmup": false,
+      "seconds": 0.008109
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.009999
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.008398
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 3,
+      "warmup": false,
+      "seconds": 0.008572
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008729
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.008785
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 4,
+      "warmup": false,
+      "seconds": 0.010398
+    },
+    {
+      "workload": "irregular",
+      "ranks": 4,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008573
+    },
+    {
+      "workload": "irregular",
+      "ranks": 1,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.010033
+    },
+    {
+      "workload": "irregular",
+      "ranks": 2,
+      "round": 5,
+      "warmup": false,
+      "seconds": 0.008408
+    }
+  ],
+  "summary": {
+    "regular": {
+      "1": {
+        "median_seconds": 0.010624,
+        "speedup_vs_one_rank": 1.0,
+        "parallel_efficiency": 1.0
+      },
+      "2": {
+        "median_seconds": 0.008246,
+        "speedup_vs_one_rank": 1.2883822459374241,
+        "parallel_efficiency": 0.6441911229687121
+      },
+      "4": {
+        "median_seconds": 0.008936,
+        "speedup_vs_one_rank": 1.188898836168308,
+        "parallel_efficiency": 0.297224709042077
+      }
+    },
+    "irregular": {
+      "1": {
+        "median_seconds": 0.010033,
+        "speedup_vs_one_rank": 1.0,
+        "parallel_efficiency": 1.0
+      },
+      "2": {
+        "median_seconds": 0.008408,
+        "speedup_vs_one_rank": 1.193268315889629,
+        "parallel_efficiency": 0.5966341579448144
+      },
+      "4": {
+        "median_seconds": 0.008573,
+        "speedup_vs_one_rank": 1.1703021112795986,
+        "parallel_efficiency": 0.29257552781989965
+      }
+    }
+  }
+}
